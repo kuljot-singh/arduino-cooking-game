@@ -2,6 +2,8 @@
 
 V13 runs a three-minute cooking game on an ELEGOO Uno R3. The **parallel LCD** shows the order and plate. The **I²C LCD** shows the chef's hands, stove and chopping progress. A four-digit 5461AS shows the clock as `3.00`, `2.59` … `0.00`, and three 5161AS displays show points. If the kitchen LCD is unavailable, the parallel LCD alternates between the two pages.
 
+**Picking up the physical build?** Both LCDs, the yellow ACT button and joystick movement work. The clock is partially wired. Start with the [December 2 assembly handoff](BUILD-STATUS.md) to see the last confirmed wires and exactly where to resume.
+
 ## Build and upload
 
 1. **Start with the [V13 build guide](TONIGHT-BUILD.md).** Each stage gives the exact connections and what you should see before moving on. Set out eight 1 kΩ, thirteen 220 Ω, and one 330 Ω resistor. A jumper to ground sets the contrast on the parallel order LCD. The kitchen LCD needs only four wires.
