@@ -12,6 +12,12 @@ V13 runs a three-minute cooking game on an ELEGOO Uno R3. The **parallel LCD** s
 
 The [makerspace upgrade tracker](https://github.com/kuljot-singh/arduino-cooking-game/issues/1) lists parts to look for, including the recommended capacitor for the full strand's wall supply. The [individual segment tests](DisplayTests) have separate bench wiring for identifying the raw displays.
 
+## V14 with two four-pin LCDs
+
+Open the [V14 sketch](OvercookedSketch_V14/OvercookedSketch_V14.ino) in Arduino IDE for a build with two 5 V, 16×2 I²C LCDs. Both connect to the same 5 V and ground rails, with SDA on A4 and SCL on A5. Disconnect the parallel LCD wiring and keep the clock and score wiring as shown in the V13 guide.
+
+The two LCDs need different I²C addresses. Use the library's `I2CexpDiag` example to check them. The lower address shows the order by default. Set `SWAP_LCDS` to `true` if the screens are physically reversed.
+
 ## Check a complete order
 
 - At startup the timer should read `3.00` and the score should read `0`. Press ACT to start. The first order is bun and cooked meat, shown as `BM`.
