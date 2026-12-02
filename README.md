@@ -4,7 +4,7 @@ V13 runs a three-minute cooking game on an ELEGOO Uno R3. The **parallel LCD** s
 
 ## Build and upload
 
-1. **Start with the [V13 build guide](TONIGHT-BUILD.md).** Each stage gives the exact connections and what you should see before moving on. Set out eight 1 kΩ, thirteen 220 Ω, and one 330 Ω resistor. The parallel order LCD uses the kit's 10 kΩ contrast knob. The kitchen LCD needs only four wires.
+1. **Start with the [V13 build guide](TONIGHT-BUILD.md).** Each stage gives the exact connections and what you should see before moving on. Set out eight 1 kΩ, thirteen 220 Ω, and one 330 Ω resistor. A jumper to ground sets the contrast on the parallel order LCD. The kitchen LCD needs only four wires.
 2. Install **Arduino AVR Boards**, **Adafruit NeoPixel**, **LiquidCrystal**, and **hd44780 by Bill Perry** in Arduino IDE. Open the [V13 sketch](OvercookedSketch_V13/OvercookedSketch_V13.ino) from its folder, select **Arduino Uno** and its USB port, then upload. Center the joystick and release ACT while the Uno starts up.
 3. For a complete USB-powered playtest, leave the strand disconnected. Open Serial Monitor at **115200 baud** and send **M** to see the kitchen map. Move with the joystick and use ACT at the stations. Use the [physical board map](BOARD-ASSEMBLY.md) when you're ready to lay out the strand.
 

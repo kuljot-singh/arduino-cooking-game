@@ -1,6 +1,6 @@
 # Wire the Uno cooking game
 
-**First time using a breadboard?** The [three-page wiring diagrams](V13-first-wires.pdf) show the first two jumpers, every pin on the order LCD, the contrast knob, the ACT button, the joystick and the kitchen LCD. Start with page 1 while USB is unplugged.
+**First time using a breadboard?** The [three-page wiring diagrams](V13-first-wires.pdf) show the first two jumpers, every pin on the order LCD, the contrast jumper, the ACT button, the joystick and the kitchen LCD. Start with page 1 while USB is unplugged.
 
 Use **V13** for this build. The bare 16-pin LCD shows the order. The four-pin I²C LCD shows what the chef holds and what is happening at the stove and chopping board. The 5461AS shows the three-minute game clock, and three single digits show points.
 
@@ -12,7 +12,7 @@ Use **V13** for this build. The bare 16-pin LCD shows the order. The four-pin I�
 |---|---|
 | Controller | ELEGOO Uno R3, USB Type-B data cable, both breadboards and jumpers |
 | Controls | Analog joystick module, one tactile pushbutton for ACT |
-| Text | Parallel LCD1602, 10 kΩ potentiometer, 16×2 LCD with its attached I²C backpack |
+| Text | Parallel LCD1602, one jumper for contrast, 16×2 LCD with its attached I²C backpack |
 | Numbers | One 5461AS four-digit display, three 5161AS single digits, one 74HC595 |
 | Resistors | **8 × 1 kΩ**, **13 × 220 Ω**, **1 × 330 Ω**. Twelve of the 220s make six pairs. The thirteenth serves the parallel LCD backlight. The 330 goes on the strand data wire. |
 | Board lights | Adafruit #4917 strand, Adafruit #1466 5 V / 4 A supply and the female barrel-to-screw adapter, once its polarity and fit are verified |
@@ -31,7 +31,7 @@ Power everything off before changing wiring. On a breadboard, the short groups o
 |---|---|
 | 1 VSS / GND | Logic ground |
 | 2 VDD / VCC | Logic +5 V |
-| 3 VO / V0 | Middle leg (wiper) of the **10 kΩ potentiometer**. Connect one outer leg to logic +5 V and the other to logic ground. |
+| 3 VO / V0 | **B4 → − rail** for maximum contrast. B4 shares the row with LCD pin 3 when VSS is in A2. Use the same ground rail as B2. |
 | 4 RS | Uno **D12** |
 | 5 R/W | Logic ground |
 | 6 E / EN | Uno **D13** |
@@ -41,7 +41,9 @@ Power everything off before changing wiring. On a breadboard, the short groups o
 | 16 K / LED− | Logic ground |
 
 4. Wire joystick **GND → ground, +5V / VCC → logic +5 V, VRx → A2, VRy → A3**. Leave **SW** open. For ACT, seat the tactile button across the breadboard trench. Connect **A1** to one contact and **GND** to the contact that joins it *only while pressed*. A four-leg button is two internally connected pairs. A diagonally opposite pair on a standard four-leg tact switch works. The sketch supplies its pull-up.
-5. Center the stick, release ACT, and reconnect USB. Turn the potentiometer slowly until you can read **COOKING GAME** and **1 LCD: press ACT**. Press ACT once. With just this LCD connected, the order and kitchen information take turns appearing every two seconds during play. You can run this test with the strand and numeric displays unplugged. [Arduino parallel LCD wiring](https://docs.arduino.cc/learn/electronics/lcd-displays/)
+5. Center the stick, release ACT, and reconnect USB. Look for **COOKING GAME** and **1 LCD: press ACT**. Press ACT once. With just this LCD connected, the order and kitchen information take turns appearing every two seconds during play. You can run this test with the strand and numeric displays unplugged. [Arduino parallel LCD wiring](https://docs.arduino.cc/learn/electronics/lcd-displays/)
+
+If the first LCD is unreadably dark, unplug USB. For a lower fixed contrast voltage, remove the B4-to-ground jumper and connect **+ rail → 1 kΩ → B4**, then **another hole in that same group (C4) → 100 Ω → − rail**. If you find the 10 kΩ knob, an adjustable option is to remove the fixed contrast wiring, connect the middle knob leg to B4, and connect its two outer legs to + and −.
 
 ### Play with the strand unplugged
 
