@@ -1,13 +1,14 @@
 # Arduino cooking game
 
-V12 runs a three-minute cooking game on an ELEGOO Uno R3. The four-digit 5461AS shows the round clock as `3.00`, `2.59` … `0.00`. Three 5161AS digits show the score. The first LCD1602 holds the order and plate status. The second shows the chef's hands, stove and chopping board.
+V13 runs a three-minute cooking game on an ELEGOO Uno R3. The **parallel LCD** shows the order and plate. The **I²C LCD** shows the chef's hands, stove and chopping progress. A four-digit 5461AS shows the clock as `3.00`, `2.59` … `0.00`, and three 5161AS displays show points. If the kitchen LCD is unavailable, the parallel LCD alternates between the two pages.
 
 ## Build and upload
 
-1. Check the [wiring guide](DISPLAY-WIRING.md) before connecting the game. The [board assembly guide](BOARD-ASSEMBLY.md) shows how to place the grid, stations and individual pixels. The layout uses one 74HC595, two **parallel 5 V LCD1602s**, a shared segment bus with eight 1 kΩ resistors, and six more 1 kΩ digit resistors (14 total). Put a 100 nF (0.1 µF) ceramic capacitor across the shift register’s power pins. The first digit of the four-digit package stays blank because the clock uses one digit for minutes.
-2. Use the [standalone display tests](DisplayTests) on a separate, USB-powered bench circuit. Each sketch lists its own wiring at the top. Restore the game wiring with power disconnected.
-3. Install **Arduino AVR Boards**, **Adafruit NeoPixel**, and **LiquidCrystal** in the Arduino IDE. EEPROM is included with the Uno board package. Open [OvercookedSketch_V12.ino](OvercookedSketch_V12/OvercookedSketch_V12.ino) from its folder so the IDE also loads [TimerDisplays.h](OvercookedSketch_V12/TimerDisplays.h).
-4. Select **Arduino Uno** and the Uno's USB port. Click **Verify**, then **Upload**. Release the joystick and the separate ACT button during reset. Keep the pixel supply and Uno USB power connected as described in the wiring guide.
+1. **Start with the [V13 build guide](TONIGHT-BUILD.md).** Each stage gives the exact connections and what you should see before moving on. Set out eight 1 kΩ, thirteen 220 Ω, and one 330 Ω resistor. The parallel order LCD uses the kit's 10 kΩ contrast knob. The kitchen LCD needs only four wires.
+2. Install **Arduino AVR Boards**, **Adafruit NeoPixel**, **LiquidCrystal**, and **hd44780 by Bill Perry** in Arduino IDE. Open the [V13 sketch](OvercookedSketch_V13/OvercookedSketch_V13.ino) from its folder, select **Arduino Uno** and its USB port, then upload. Center the joystick and release ACT while the Uno starts up.
+3. For a complete USB-powered playtest, leave the strand disconnected. Open Serial Monitor at **115200 baud** and send **M** to see the kitchen map. Move with the joystick and use ACT at the stations. Use the [physical board map](BOARD-ASSEMBLY.md) when you're ready to lay out the strand.
+
+The [makerspace upgrade tracker](https://github.com/kuljot-singh/arduino-cooking-game/issues/1) lists parts to look for, including the recommended capacitor for the full strand's wall supply. The [individual segment tests](DisplayTests) have separate bench wiring for identifying the raw displays.
 
 ## Check a complete order
 
@@ -17,4 +18,4 @@ V12 runs a three-minute cooking game on an ELEGOO Uno R3. The four-digit 5461AS 
 - Deposit lettuce or tomato at the chopping board, press ACT five times, then press once more to pick it up. Walk away after two presses and come back to verify the count persists. Holding ACT counts as one press.
 - Time one full round while moving and interacting. The clock should stop at `0.00` after 180 seconds; the final points should stay visible. A new high score is saved at round end. Power-cycle and check the best score on the LCD.
 
-The [V11 sketch](OvercookedSketch_V11/OvercookedSketch_V11.ino) is the earlier single-LCD build. The game grid and station locations in V12 still use the provisional physical map.
+The grid and station positions are provisional until checked on the assembled board. The [V12 wiring](DISPLAY-WIRING.md) is for the older two-parallel-LCD harness. The [V11 sketch](OvercookedSketch_V11/OvercookedSketch_V11.ino) is the earlier single-screen build.

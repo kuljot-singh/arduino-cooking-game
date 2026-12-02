@@ -1,7 +1,7 @@
 // 5161AS common-cathode segment walk (standalone Uno bench test).
 // Disconnect the game and external supply. Upload this sketch with the display
 // disconnected. Unplug USB, wire one display as below, then power the Uno by USB.
-// Fit one 1k (or 470-ohm) series resistor between EACH Uno output and its segment anode.
+// Use eight 1k resistors, one in series between each Uno output and its segment anode.
 // Display orientation: front facing you, decimal points at bottom right of each digit.
 // Segment:     A, B, C, D, E, F, G, DP
 // Uno pin:     D2, D3, D4, D5, D6, D7, D8, D9

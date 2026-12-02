@@ -1,6 +1,6 @@
 # Assemble the kitchen board
 
-Use the [electronics wiring guide](DISPLAY-WIRING.md) for V12. Bench-test the displays before fastening the board. The map below comes from the firmware; use it as a placement template until the real strand has been checked.
+Use the [V13 electronics build guide](TONIGHT-BUILD.md) for the team's parallel order LCD and I²C kitchen LCD. Bench-test the displays before fastening the board. The map below comes from the firmware. Use it as a placement template until the real strand has been checked.
 
 ## Dry-fit the enclosure
 
@@ -28,8 +28,8 @@ Viewed from above, row 0 is the back and row 8 is the player side. Column 0 is t
 
 - **Stations:** B bun, M meat, T tomato, L lettuce, H cheese, C chopping, K cooking, P plating, S submission bell, X trash. The bell is a station marker; the electrical input is the player's ACT button.
 - Start at **0** under the front-center trash station. Tuck **1 and 2** below the surface as spacers. Put **3** in the next row at column 11, and work left to **13**. Follow the remaining rows in the order of their addresses. Give the conductors slack at the wall gaps and protect the insulation from sharp edges.
-- The seven internal spares are **1, 2, 39, 41, 49, 51 and 78**. Secure and insulate the unused tail **84–99**. The provisional V11/V12 routing assumes 100 mm between pixels. Measure yours. If it takes a different number of pixels to cross a gap, record the observed route and revise the map before gluing.
+- The seven internal spares are **1, 2, 39, 41, 49, 51 and 78**. Secure and insulate the unused tail **84–99**. The provisional routing assumes 100 mm between pixels. Measure yours. If it takes a different number of pixels to cross a gap, record the observed route and revise the map before gluing.
 - With the game uploaded, the chef should start at **19** (row 6, column 6). Move from the start in all four directions. Walk each row, checking for skips or a reversed row. Check that facing an ingredient or functional station lights or identifies the intended tile. Verify that **45** is the stove at the right edge and **55** is the chopping board at the left edge.
 - Fasten only after the timer/score are readable, a full round passes, and the buttons and order stations work with the acrylic in place. Strain-relieve the external power and USB leads at the enclosure. Keep the game electronics accessible for servicing.
 
-For the V11/V12 fixed-address strand assumption, one shared data wire and the wire-color convention are specific to Adafruit product 4917. Check the actual model before using that convention. [Adafruit strand identification](https://www.adafruit.com/product/4917)
+The shared data wire and wire-color convention in the build guide apply to the team's fixed-address Adafruit #4917. [Adafruit strand identification](https://www.adafruit.com/product/4917)
