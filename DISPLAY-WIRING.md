@@ -1,5 +1,7 @@
 # V12 display wiring and bench tests
 
+**Building with one parallel LCD and one I²C LCD?** Use the [V13 build guide](TONIGHT-BUILD.md). V12 below uses a different harness, including different connections on D11, D13, A4 and A5.
+
 This guide matches [OvercookedSketch_V12](OvercookedSketch_V12/OvercookedSketch_V12.ino) and its [display scanner](OvercookedSketch_V12/TimerDisplays.h) on the ELEGOO UNO R3. The 5461AS shows the three-minute clock as `3.00`, `2.59`, and so on. Three 5161AS digits show the score. The first LCD keeps the order visible. The second shows the held item, cooking or burning state, and chop progress. The KWA-541CVB has its own bench test and is optional for the game.
 
 ## 1. Check the parts before wiring

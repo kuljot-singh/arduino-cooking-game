@@ -1,7 +1,8 @@
 // KWA-541CVB common-cathode segment walk (standalone Uno bench test).
 // Disconnect the game and external supply. Upload this sketch with the display
 // disconnected. Unplug USB, wire one display as below, then power the Uno by USB.
-// Fit one 1k (or 470-ohm) series resistor between EACH Uno output and its segment anode.
+// Use one resistor per segment line: eight 1k for A-G2 and seven 2k for H-DP.
+// The 2k lines will be dimmer. The test lights just one segment at a time.
 // Display orientation: front facing you, decimal points at bottom right of each digit.
 // Segment:     A, B, C, D, E, F, G1, G2, H, J, K, L, M, N, DP
 // Uno pin:     D2, D3, D4, D5, D6, D7, D8, D9, D10, D11, D12, D13, A0, A1, A2
