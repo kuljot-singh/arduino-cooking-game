@@ -1,5 +1,7 @@
 # Wire the Uno cooking game
 
+**First time using a breadboard?** The [three-page wiring diagrams](V13-first-wires.pdf) show the first two jumpers, every pin on the order LCD, the contrast knob, the ACT button, the joystick and the kitchen LCD. Start with page 1 while USB is unplugged.
+
 Use **V13** for this build. The bare 16-pin LCD shows the order. The four-pin I²C LCD shows what the chef holds and what is happening at the stove and chopping board. The 5461AS shows the three-minute game clock, and three single digits show points.
 
 **For tonight, USB powers a complete playable version.** Wire the controls and both screens, then add the clock and points. Your computer can show the kitchen map while the joystick and ACT control the game. The last stage covers the separate wall supply for the physical strand and the capacitor to look for before lighting all 100 pixels.
