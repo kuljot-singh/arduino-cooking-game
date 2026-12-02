@@ -6,11 +6,11 @@ This guide matches [OvercookedSketch_V12](OvercookedSketch_V12/OvercookedSketch_
 
 | Use | Parts |
 |---|---|
-| Finished numeric display | One 5461AS, three 5161AS, one 74HC595 (16-pin DIP pin numbers below), eight **1 kΩ** resistors for the shared segment wires, six **470 Ω** resistors for the six active digit commons, and one **100 nF** ceramic bypass capacitor |
+| Finished numeric display | One 5461AS, three 5161AS, one 74HC595 (16-pin DIP pin numbers below), eight **1 kΩ** resistors for the shared segment wires, six more **1 kΩ** resistors for the six active digit commons (14 total), and one **100 nF** ceramic bypass capacitor |
 | Game controls and text | Uno R3, USB data cable, two 5 V parallel HD44780-compatible 16×2 LCDs, joystick, momentary normally-open ACT button, jumpers and breadboard. Verify both LCDs have a raw parallel header labeled RS, E and D4–D7. A four-pin SDA/SCL backpack uses different wiring. |
 | LCD contrast and backlights | Two **220 Ω** backlight resistors for the wiring below. No contrast knob is needed for the first test. For adjustable-by-substitution contrast, allow one **1 kΩ** and one **100 Ω** fixed resistor per LCD. |
-| Testing an isolated display | Eight **470 Ω** resistors for either numeric display. Fifteen **470 Ω** resistors for the full alphanumeric test. The same resistors can be reused between tests. |
-| NeoPixel strand | Team’s 100-pixel strand and labeled **5 V DC, 4000 mA (4 A)** supply, a matching connector, **330–470 Ω** data resistor, and **500–1000 µF** electrolytic rated at least **6.3 V** |
+| Testing an isolated display | Eight **1 kΩ** resistors for either numeric display. Fifteen **1 kΩ** resistors for the full alphanumeric test. The original 470 Ω bench value also works. The same resistors can be reused between tests. |
+| NeoPixel strand | Team’s 100-pixel strand and labeled **5 V DC, 4000 mA (4 A)** supply, a matching connector, **330–500 Ω** data resistance (two 1 kΩ resistors in parallel give 500 Ω), and **500–1000 µF** electrolytic rated at least **6.3 V** |
 
 Count the passives and identify the LCD connectors on the bench. The supplied inventory confirms the shift register and bare LED models. The game circuit below needs no additional shift register, driver IC or digit transistors. The connector’s screw terminals carry power from the wall adapter. Confirm which is positive with a DC voltmeter before attaching the LED wires.
 
@@ -22,7 +22,7 @@ Look at the **front** with the decimal points at bottom right. Bottom pins count
 
 ### Numeric tests
 
-Connect each row through its **own 470 Ω resistor**. Select only the display under test.
+Connect each row through its **own 1 kΩ resistor**. Select only the display under test.
 
 | Segment | Uno | 5161AS display pin | 5461AS display pin |
 |---|---|---:|---:|
@@ -40,7 +40,7 @@ Connect each row through its **own 470 Ω resistor**. Select only the display un
 
 ### KWA-541CVB alphanumeric test
 
-Use a separate 470 Ω resistor for **each** row in the two segment groups below, including separate resistors for G1 and G2. Ground common pin **16** for the left character, then power off and move the jumper to common pin **11** for the right. Leave the other common and pin **3** open. This test exercises diagonals and verticals as well as numeric segments. [Alphanumeric test](DisplayTests/WalkKWA541CVB/WalkKWA541CVB.ino) · [Luckylight package and circuit, pp. 2–3](https://www.luckylight.cn/media/component/data-sheet/KWA-541CVB.pdf)
+Use a separate 1 kΩ resistor for **each** segment in the two segment groups below, including separate resistors for G1 and G2. Ground common pin **16** for the left character, then power off and move the jumper to common pin **11** for the right. Leave the other common and pin **3** open. This test exercises diagonals and verticals as well as numeric segments. [Alphanumeric test](DisplayTests/WalkKWA541CVB/WalkKWA541CVB.ino) · [Luckylight package and circuit, pp. 2–3](https://www.luckylight.cn/media/component/data-sheet/KWA-541CVB.pdf)
 
 | Segment | Uno | Display pin | Segment | Uno | Display pin |
 |---|---|---:|---|---|---:|
@@ -67,23 +67,23 @@ Remove the bench wiring, **especially the grounded digit-common jumpers**. Load 
 | D4 | Both LCDs DB5 (pin 12) and 74HC595 shift clock (pin 11) |
 | D5 | Both LCDs DB4 (pin 11) and 74HC595 serial data (pin 14) |
 | D6 | NeoPixel data via series resistor at strand |
-| D7 | 5461AS minute common via 470 Ω. Disconnect any V10 or hardware-test buzzer from D7. |
-| D8 | 5461AS tens-of-seconds common via 470 Ω |
-| D9 | 5461AS seconds common via 470 Ω |
-| D10 | Score hundreds common via 470 Ω |
+| D7 | 5461AS minute common via 1 kΩ. Disconnect any V10 or hardware-test buzzer from D7. |
+| D8 | 5461AS tens-of-seconds common via 1 kΩ |
+| D9 | 5461AS seconds common via 1 kΩ |
+| D10 | Score hundreds common via 1 kΩ |
 | D11 | **Order** LCD E (header pin 6) |
 | D12 | Both LCDs RS (header pin 4) |
 | D13 | **Kitchen status** LCD E (header pin 6) |
-| A0 | Score tens common via 470 Ω |
+| A0 | Score tens common via 1 kΩ |
 | A1 | ACT switch to GND, internal pull-up |
 | A2 / A3 | Joystick X / Y, respectively |
-| A4 | Score units common via 470 Ω |
+| A4 | Score units common via 1 kΩ |
 | A5 | Leave open for V12’s random seed |
 | Uno 5V / GND | Logic power and return for the two LCDs, joystick and 74HC595. Share ground with the strand supply. |
 
 ### Wire the 74HC595 and numeric packages
 
-Identify the DIP pin-1 notch or dot. With the notch up, pin 1 is at upper left and the pins count counterclockwise. Wire **16 VCC** and **10 SRCLR/MR** to Uno 5V, **8 GND** and **13 OE** to GND. Put the **100 nF** capacitor directly across 16 and 8. Wire **14 SER to D5**, **11 SRCLK to D4**, **12 RCLK to D3**. Leave **9 QH′** open. [TI 74HC595 pinout and output specifications](https://www.ti.com/lit/ds/symlink/sn74hc595.pdf)
+Identify the DIP pin-1 notch or dot. With the notch up, pin 1 is at upper left and the pins count counterclockwise. Wire **16 VCC** and **10 SRCLR/MR** to Uno 5V, **8 GND** and **13 OE** to GND. Put the **100 nF** ceramic capacitor (also labeled **0.1 µF** or **104**) directly across 16 and 8. The isolated display tests can be run while sourcing this part; they do not use the shift register. Wire **14 SER to D5**, **11 SRCLK to D4**, **12 RCLK to D3**. Leave **9 QH′** open. [TI 74HC595 pinout and output specifications](https://www.ti.com/lit/ds/symlink/sn74hc595.pdf)
 
 Start each row below with one **1 kΩ resistor immediately after its 595 output**. Split the far end of that resistor to the named display pins. For example, QA → 1 kΩ → 5461AS pin 11 **and** pin 7 on each of the three 5161AS packages. Each row is a separate wire shared only by like-named segments.
 
@@ -98,17 +98,17 @@ Start each row below with one **1 kΩ resistor immediately after its 595 output*
 | G | QG | 6 | 5 | 10 |
 | DP | QH | 7 | 3 | Leave pin 5 open on all three score digits |
 
-Then connect **one separate 470 Ω resistor per row** of the following table. The cathode returns to an Uno pin. A direct GND jumper at any common would defeat digit selection.
+Then connect **one separate 1 kΩ resistor per active digit** in the following table. If the panel is already wired with six 470 Ω common resistors, those also work with V12. The cathode returns to an Uno pin. A direct GND jumper at any common would defeat digit selection.
 
 | Physical digit, viewed from front | Display common | Series resistor | Uno |
 |---|---:|---|---|
 | 5461AS far left | 12 | Leave open; always blank | — |
-| 5461AS second from left (minute and decimal point) | 9 | 470 Ω | D7 |
-| 5461AS third from left (seconds tens) | 8 | 470 Ω | D8 |
-| 5461AS far right (seconds units) | 6 | 470 Ω | D9 |
-| 5161AS left (score hundreds) | 3 and 8 joined on this package | 470 Ω | D10 |
-| 5161AS center (score tens) | 3 and 8 joined on this package | 470 Ω | A0 |
-| 5161AS right (score units) | 3 and 8 joined on this package | 470 Ω | A4 |
+| 5461AS second from left (minute and decimal point) | 9 | 1 kΩ | D7 |
+| 5461AS third from left (seconds tens) | 8 | 1 kΩ | D8 |
+| 5461AS far right (seconds units) | 6 | 1 kΩ | D9 |
+| 5161AS left (score hundreds) | 3 and 8 joined on this package | 1 kΩ | D10 |
+| 5161AS center (score tens) | 3 and 8 joined on this package | 1 kΩ | A0 |
+| 5161AS right (score units) | 3 and 8 joined on this package | 1 kΩ | A4 |
 
 ### LCDs, joystick and ACT
 
@@ -131,7 +131,7 @@ Without a contrast knob, grounding VO gives maximum contrast on a standard 5 V L
 
 ### NeoPixel power
 
-Power the Uno and logic via USB. With all power disconnected, connect the wall adapter’s **verified +5 V** and **negative** directly to the strand’s power and ground through a connector and wiring rated for the load. Connect that negative to Uno GND. Keep the adapter’s positive wire separate from the USB-powered Uno 5V rail. Carry the strand’s load in its power harness, clear of breadboard jumper rails. Put the 500–1000 µF capacitor across the strand supply at entry, stripe toward negative. Connect D6 through 330–470 Ω near the strand’s data connection. [Adafruit NeoPixel power guide](https://learn.adafruit.com/adafruit-neopixel-uberguide/powering-neopixels) · [Power-up order and protection](https://learn.adafruit.com/adafruit-neopixel-uberguide/best-practices)
+Power the Uno and logic via USB. With all power disconnected, connect the wall adapter’s **verified +5 V** and **negative** directly to the strand’s power and ground through a connector and wiring rated for the load. Connect that negative to Uno GND. Keep the adapter’s positive wire separate from the USB-powered Uno 5V rail. Carry the strand’s load in its power harness, clear of breadboard jumper rails. Put the 500–1000 µF capacitor across the strand supply at entry, stripe toward negative. Connect D6 through 330–500 Ω near the strand’s data connection. If using two 1 kΩ resistors in parallel, connect one end of both to D6 and the other end of both to the strand data input. These two resistors are additional to the 14 used in the numeric panel. [Adafruit NeoPixel power guide](https://learn.adafruit.com/adafruit-neopixel-uberguide/powering-neopixels) · [Power-up order and protection](https://learn.adafruit.com/adafruit-neopixel-uberguide/best-practices)
 
 For a **confirmed Adafruit #4917**, the copper-red conductor is +5 V, the middle is shared data, and the remaining one is ground. For a different 5 V addressable strand, follow its own markings, including DIN where marked. V12 assumes the provisional 100-pixel V11 layout. When ready, power the strand first, then USB; on shutdown, disconnect USB first. The team’s reported 4 A is the adapter rating. Actual voltage drop and peak load still need a bench check. [Adafruit #4917 identification](https://www.adafruit.com/product/4917)
 
@@ -139,7 +139,7 @@ For a **confirmed Adafruit #4917**, the copper-red conductor is +5 V, the middle
 
 The 595 drives **one segment letter at a time**. For example, while A is high, the Uno sinks only the digit commons whose numbers require A. Each selected Uno pin therefore carries the current of one segment. Its output latch stays LOW: output mode sinks current, input mode releases the cathode with its pull-up disabled. All commons are released before changing segment letters, writing either LCD, or sending each complete NeoPixel frame. LCD writes can change the 595 register because the wires are shared. The scanner latches a fresh one-bit pattern before re-enabling any common.
 
-At a nominal 5 V and 1.8 V LED drop, one active digit draws about **2.2 mA** through 1 kΩ + 470 Ω. Six digits sharing one illuminated segment letter draw about **3.0 mA total**, roughly **0.5 mA each** if the LEDs match. Thus the 595 sources only a few mA at a time and each Uno pin sinks at most a few mA in normal operation. TI specifies ±6 mA output drive for the HC595 at 5 V. With eight nominal 1 ms segment slots, the uninterrupted scan is about 125 Hz and each segment is lit at most one eighth of the time (~0.06–0.27 mA average in those examples). Shared-source loading, unequal LED drops, and blanking reduce apparent brightness. Verify legibility in the room before mounting displays behind acrylic. [TI 74HC595](https://www.ti.com/product/SN74HC595)
+At a nominal 5 V and 1.8 V LED drop, one active digit draws about **1.6 mA** through 1 kΩ + 1 kΩ. Six digits sharing one illuminated segment letter draw about **2.74 mA total**, roughly **0.46 mA each** if the LEDs match. Thus the 595 sources only a few mA at a time and each Uno pin sinks at most a few mA in normal operation. TI specifies ±6 mA output drive for the HC595 at 5 V. With eight nominal 1 ms segment slots, the uninterrupted scan is about 125 Hz and each segment is lit at most one eighth of the time (~0.06–0.20 mA average in those examples). Shared-source loading, unequal LED drops, and blanking reduce apparent brightness. Verify legibility in the room before mounting displays behind acrylic. [TI 74HC595](https://www.ti.com/product/SN74HC595)
 
 The scan is serviced from the main loop using elapsed microseconds. LCD rows and the LED board are updated when content changes. A 100-pixel RGB transmission takes about 3 ms with interrupts masked on the Uno. V12 retains V11’s free-running Timer1 game clock so round and cooking deadlines advance across those transmissions. Chopping advances on distinct ACT presses. [Adafruit NeoPixel timing](https://adafruit.github.io/Adafruit_NeoPixel/html/class_adafruit___neo_pixel.html)
 

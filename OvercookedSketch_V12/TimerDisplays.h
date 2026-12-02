@@ -4,7 +4,7 @@
 // Scan one segment letter across all displayed characters. With the prescribed
 // resistors, a selected common cathode sinks only one small LED current.
 // QA..QH drive A,B,C,D,E,F,G,DP through eight independent 1k resistors.
-// Common pins run to the Uno through one 470 ohm resistor per active digit.
+// Common pins run to the Uno through one 1k resistor per active digit (470 ohms also works).
 class TimerDisplays {
  public:
   void begin() {
