@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>COOKED Kitchen Simulator</title>
 <meta name="description" content="A playable 3D model of COOKED, an Arduino LED kitchen game: the V16 Two Bridges board and the diner control box.">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script src="lib/three.min.js"></script>
+<script src="lib/OrbitControls.js"></script>
+<script src="lib/CopyShader.js"></script>
+<script src="lib/LuminosityHighPassShader.js"></script>
+<script src="lib/EffectComposer.js"></script>
+<script src="lib/RenderPass.js"></script>
+<script src="lib/ShaderPass.js"></script>
+<script src="lib/UnrealBloomPass.js"></script>
 <style>
 :root{
   --bg:#120d0a; --ink:#f6ecd9; --muted:#c9b89c; --card:rgba(34,25,19,.86); --line:rgba(255,220,170,.16);
@@ -54,7 +54,10 @@ kbd{background:#120d0a;border:1px solid var(--line);border-bottom-width:2px;bord
 body.show #toolbar .hide-show,body.show #dock,body.show #serial{display:none}
 @media (max-width:760px){
   #brand p{display:none}
-  #toolbar{top:auto;bottom:calc(16px + var(--dockh,0px));left:16px;right:16px;justify-content:center}
+  #toolbar{top:62px;left:16px;right:16px;justify-content:flex-start;gap:5px}
+  #toolbar .btn{padding:6px 10px;font-size:12px}
+  #view{bottom:calc(var(--dockh,0px) + 6px)}
+  body.show #view{bottom:0}
   #serial{display:none}
   #dock{left:16px;right:16px;width:auto}
 }
@@ -425,7 +428,7 @@ const KEYMAP = {ArrowUp:[-1,0],KeyW:[-1,0],ArrowDown:[1,0],KeyS:[1,0],ArrowLeft:
 function typingInField(e){ const t=e.target; return t && (t.tagName==="INPUT" || t.tagName==="TEXTAREA"); }
 window.addEventListener("keydown",e=>{
   if(typingInField(e)) return;
-  if(KEYMAP[e.code]){ e.preventDefault(); if(!keyDirs.some(k=>k.code===e.code)){ keyDirs.push({code:e.code,d:KEYMAP[e.code]}); if(S.state===PLAYING) keyTaps.push(KEYMAP[e.code]); } return; }
+  if(KEYMAP[e.code]){ e.preventDefault(); if(!keyDirs.some(k=>k.code===e.code)){ keyDirs.push({code:e.code,d:KEYMAP[e.code]}); keyTaps.push(KEYMAP[e.code]); } return; }
   if(e.code==="Space"||e.code==="Enter"||e.code==="NumpadEnter"){
     e.preventDefault(); if(!e.repeat){ actQueue++; pressActVisual(true); }
   }
@@ -501,14 +504,14 @@ function makeDigit(cx,cy,parent){
     e:[-hx,t*.3,t,hy-t*.9,false], c:[hx-t,t*.3,t,hy-t*.9,false]
   };
   const out={};
-  for(const k in segs){ const [x,y,ww,hh]=segs[k]; out[k]=el("rect",{x,y,width:ww,height:hh,rx:.55,fill:"#3a0d0d"},g); }
-  out.dp=el("circle",{cx:hx+1.3,cy:hy-.6,r:.8,fill:"#3a0d0d"},g);
+  for(const k in segs){ const [x,y,ww,hh]=segs[k]; out[k]=el("rect",{x,y,width:ww,height:hh,rx:.55,fill:"#220707"},g); }
+  out.dp=el("circle",{cx:hx+1.3,cy:hy-.6,r:.8,fill:"#220707"},g);
   return out;
 }
 function setDigit(d,val,dp){
   const on = val===null ? "" : SEG[val];
-  for(const k of "abcdefg"){ const lit=on.includes(k); d[k].setAttribute("fill",lit?"#ff3b2f":"#3a0d0d"); d[k].setAttribute("filter",lit?"url(#glow)":""); }
-  d.dp.setAttribute("fill",dp?"#ff3b2f":"#3a0d0d"); d.dp.setAttribute("filter",dp?"url(#glow)":"");
+  for(const k of "abcdefg"){ const lit=on.includes(k); d[k].setAttribute("fill",lit?"#ff3b2f":"#220707"); d[k].setAttribute("filter",lit?"url(#glow)":""); }
+  d.dp.setAttribute("fill",dp?"#ff3b2f":"#220707"); d.dp.setAttribute("filter",dp?"url(#glow)":"");
 }
 // clock: centre (40,58), shown digits at 33.65 / 46.35 / 59.05 (far-left digit hidden)
 el("rect",{x:27.86,y:-69.6,width:37.12,height:29.2,rx:1.4,fill:"#160c0a",stroke:"#7a6448","stroke-width":.5});
@@ -631,8 +634,8 @@ function init3D(){
   controls.autoRotateSpeed=1.1;
 
   // lights: a dim, warm room so the LEDs carry the scene
-  scene.add(new THREE.HemisphereLight(0xffe9cf,0x1a120c,.55));
-  const key=new THREE.DirectionalLight(0xfff0dc,.75);
+  scene.add(new THREE.HemisphereLight(0xffe9cf,0x1a120c,.42));
+  const key=new THREE.DirectionalLight(0xfff0dc,.62);
   key.position.set(-420,900,620); key.castShadow=true;
   key.shadow.mapSize.set(2048,2048);
   Object.assign(key.shadow.camera,{left:-520,right:520,top:520,bottom:-520,near:100,far:2200});
@@ -790,7 +793,7 @@ function init3D(){
   if(THREE.EffectComposer && THREE.RenderPass && THREE.UnrealBloomPass){
     composer=new THREE.EffectComposer(renderer);
     composer.addPass(new THREE.RenderPass(scene,camera));
-    bloom=new THREE.UnrealBloomPass(new THREE.Vector2(512,512),.9,.55,.62);
+    bloom=new THREE.UnrealBloomPass(new THREE.Vector2(512,512),.75,.45,.93);
     composer.addPass(bloom);
   }
 
@@ -810,7 +813,7 @@ function init3D(){
     if(ray.intersectObjects([cup,bezel]).length){ actQueue++; pressActVisual(true); setTimeout(()=>pressActVisual(false),140); }
   });
 
-  three={renderer,scene,camera,controls,composer,cells,bulbs,acrylic,strand,texCanvas,panelTex,glowCanvas,glowTex,joy,cup};
+  three={resize,renderer,scene,camera,controls,composer,cells,bulbs,acrylic,strand,texCanvas,panelTex,glowCanvas,glowTex,joy,cup};
 }
 
 /* ----- camera views ----- */
@@ -825,6 +828,7 @@ function goView(name,instant){
   if(!three) return;
   const v=VIEWS[name], c=three.camera, t=three.controls;
   const to={pos:new THREE.Vector3(...v.pos),target:new THREE.Vector3(...v.target)};
+  if(c.aspect<.9){ const k=Math.min(2.2,.9/c.aspect); to.pos.sub(to.target).multiplyScalar(k).add(to.target); }  // portrait phones: step back
   if(instant){ c.position.copy(to.pos); t.target.copy(to.target); t.update(); return; }
   camAnim={from:{pos:c.position.clone(),target:t.target.clone()},to,start:performance.now(),dur:900};
 }
@@ -903,7 +907,7 @@ showBtn.addEventListener("click",()=>{
   const on=!document.body.classList.contains("show");
   document.body.classList.toggle("show",on); showBtn.classList.toggle("on",on);
   showBtn.textContent = on ? "Stop showcase" : "Showcase";
-  if(three){ three.controls.autoRotate=on; if(on) goView("hero"); }
+  if(three){ three.resize(); three.controls.autoRotate=on; if(on) goView("hero"); }
 });
 const xrayBtn=document.getElementById("xray");
 xrayBtn.addEventListener("click",()=>{
@@ -919,7 +923,7 @@ document.getElementById("helpBtn").addEventListener("click",()=>helpEl.classList
 document.getElementById("helpClose").addEventListener("click",()=>helpEl.classList.remove("open"));
 helpEl.addEventListener("click",e=>{ if(e.target===helpEl) helpEl.classList.remove("open"); });
 const dock=document.getElementById("dock"), dockMin=document.getElementById("dockMin");
-function dockHeight(){ document.documentElement.style.setProperty("--dockh",(dock.offsetHeight+10)+"px"); }
+function dockHeight(){ document.documentElement.style.setProperty("--dockh",(dock.offsetHeight+10)+"px"); if(three) three.resize(); }
 dockMin.addEventListener("click",()=>{ dock.classList.toggle("min"); dockMin.textContent=dock.classList.contains("min")?"Show":"Hide"; dockHeight(); });
 window.addEventListener("resize",dockHeight);
 document.getElementById("resetBest").addEventListener("click",()=>{ highScore=0; saveBest(); });
@@ -946,6 +950,7 @@ function renderLcd(cells,screen){
 }
 const shownDigits=[];
 function frame(now){
+  if(S.state!==PLAYING && actQueue===0) keyTaps.length=0;   // stick pushes before the round starts do nothing
   if(S.state===PLAYING){ if(timeLeftMs()<=0) endGame(); else handleMovement(); }
   handleInteract();
   const t=gameMillis();
