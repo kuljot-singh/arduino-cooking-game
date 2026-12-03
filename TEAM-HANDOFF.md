@@ -2,6 +2,12 @@
 
 December 2, 2026
 
+## Current control-box coordination • December 3
+
+David and Claude confirmed the clock and score work on the relocated breadboard in their private V15 bench test. This side also confirmed the moved assembly displays `3.00` and `0`. Those numbers alone do not identify the firmware. The project target is V16 Two Bridges. The team confirmed no print job was running while the final case was being checked.
+
+The final control box has two open display windows and 24 mm of space above the display breadboard for the measured 22 mm wire loop. The X1 Carbon slice estimates 5 h 55 min and 217.79 g of PLA. [Editable control-box source](hardware/control-box) · [Verified CAD and print release](https://github.com/kuljot-singh/arduino-cooking-game/releases/tag/control-box-v16-wire22) · [Live team coordination](https://github.com/kuljot-singh/arduino-cooking-game/issues/2)
+
 ## V16 Two Bridges
 
 The team selected Two Bridges for the loose-strand test. V16 uses the existing V15 wiring. The simulated welcome screen lit 68 of 100 bulbs, with the chef at bulb 42, and a one-step move right took the chef to bulb 41. The physical strand test is pending. [V16 sketch and bench check](README.md#v16-two-bridges)
