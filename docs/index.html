@@ -115,7 +115,7 @@ body.show #toolbar .hide-show,body.show #dock,body.show #serial{display:none}
     <h3>The model</h3>
     <ul>
       <li>Drag to orbit, scroll or pinch to zoom, right-drag to pan. <b>Showcase</b> slowly spins it for presenting.</li>
-      <li><b>Show LED strand</b> lifts the acrylic to show the 100-bulb strand underneath, with each bulb's address. The orange cable is the data input at H1.</li>
+      <li><b>Show LED strand</b> lifts the acrylic to show the strand underneath, with each bulb's address (bulb number = address + 1). Grey dashed numbers are the seven bulbs that sit under blocks and stay dark. The orange cable is the data input at H1 (address 0); addresses 75-99 are the unused tail.</li>
     </ul>
     <p style="margin:14px 0 0"><button class="btn" id="helpClose">Got it</button></p>
   </div>
@@ -150,6 +150,9 @@ const LEDS = [
 ];
 const ROWS = 9, COLS = 13, START_ROW = 6, START_COL = 6, NUM_LEDS = 100;
 const ROW_NAMES = "ABCDEFGHI";
+// The seven dark strand positions under blocks (address: [row, col]). Each sits on the only tile
+// next to both of its route neighbours; they stay dark and blocked during play.
+const DARK_LEDS = {12:[7,6], 25:[6,10], 28:[4,9], 32:[3,6], 36:[5,6], 62:[1,6], 72:[4,3]};
 
 /* ======================= Game constants (OvercookedSketch_V16.ino) ======================= */
 const GAME_DURATION = 180000, COOK_SECONDS = 5, BURN_SECONDS = 5, CHOPS_REQUIRED = 5;
@@ -387,27 +390,40 @@ function interact(){
 }
 
 /* ======================= Input ======================= */
-let actQueue = 0;
+const inputQ = [];   // ACT presses ("act") and keyboard taps ([dr,dc]), kept in the order they arrived
 const keyDirs = [];          // held keyboard directions, newest last
 let stickDir = [0,0];        // from the on-screen joystick
 function currentDir(){
   if(stickDir[0]||stickDir[1]) return stickDir;
   return keyDirs.length ? keyDirs[keyDirs.length-1].d : [0,0];
 }
-const keyTaps = [];          // keyboard presses: each one is at least one step, even a very quick tap
 function step(dr,dc,now){
   S.joyStepped=true; S.lastMove=now; S.faceDr=dr; S.faceDc=dc;
   const nr=S.playerRow+dr, nc=S.playerCol+dc;
   if(!onMap(nr,nc) || tileAt(nr,nc)!=='.') return;   // blocked: just turn
   S.playerRow=nr; S.playerCol=nc;
 }
+// One queue, processed in arrival order, so "ACT then Right" in the same frame chops before it moves.
+// A tap is always at least one step (even a very quick one); movement entered before PLAY is discarded.
+function processInputs(){
+  while(inputQ.length){
+    const ev=inputQ.shift(), now=gameMillis();
+    if(ev==="act"){
+      if(S.state===PLAYING){
+        if(timeLeftMs()<=0) endGame();
+        else { updatePrep(now); interact(); }
+      } else if(S.state===READY_SCREEN || now - S.gameOverAt >= 2500){
+        startGame();
+      }
+    } else if(S.state===PLAYING){
+      step(ev[0],ev[1],now);
+      S.joyDr=ev[0]; S.joyDc=ev[1]; S.joySince=now-JOY_SETTLE_MS;   // holding the key keeps repeating
+    }
+  }
+}
+// Held stick or key: 40 ms settle, then a step every 150 ms (as in the sketch).
 function handleMovement(){
   const now=gameMillis();
-  while(keyTaps.length){
-    const [tr,tc]=keyTaps.shift();
-    step(tr,tc,now);
-    S.joyDr=tr; S.joyDc=tc; S.joySince=now-JOY_SETTLE_MS;   // holding the key keeps repeating
-  }
   const [dr,dc] = currentDir();
   if(dr!==S.joyDr || dc!==S.joyDc){ S.joyDr=dr; S.joyDc=dc; S.joySince=now; S.joyStepped=false; }
   if(dr===0 && dc===0) return;
@@ -415,25 +431,13 @@ function handleMovement(){
   if(S.joyStepped && now - S.lastMove < MOVE_DELAY) return;
   step(dr,dc,now);
 }
-function handleInteract(){
-  while(actQueue>0){
-    actQueue--;
-    const now=gameMillis();
-    if(S.state===PLAYING){
-      if(timeLeftMs()<=0) endGame();
-      else { updatePrep(now); interact(); }
-    } else if(S.state===READY_SCREEN || now - S.gameOverAt >= 2500){
-      startGame();
-    }
-  }
-}
 const KEYMAP = {ArrowUp:[-1,0],KeyW:[-1,0],ArrowDown:[1,0],KeyS:[1,0],ArrowLeft:[0,-1],KeyA:[0,-1],ArrowRight:[0,1],KeyD:[0,1]};
 function typingInField(e){ const t=e.target; return t && (t.tagName==="INPUT" || t.tagName==="TEXTAREA"); }
 window.addEventListener("keydown",e=>{
   if(typingInField(e)) return;
-  if(KEYMAP[e.code]){ e.preventDefault(); if(!keyDirs.some(k=>k.code===e.code)){ keyDirs.push({code:e.code,d:KEYMAP[e.code]}); keyTaps.push(KEYMAP[e.code]); } return; }
+  if(KEYMAP[e.code]){ e.preventDefault(); if(!keyDirs.some(k=>k.code===e.code)){ keyDirs.push({code:e.code,d:KEYMAP[e.code]}); inputQ.push(KEYMAP[e.code]); } return; }
   if(e.code==="Space"||e.code==="Enter"||e.code==="NumpadEnter"){
-    e.preventDefault(); if(!e.repeat){ actQueue++; pressActVisual(true); }
+    e.preventDefault(); if(!e.repeat){ inputQ.push("act"); pressActVisual(true); }
   }
 });
 window.addEventListener("keyup",e=>{
@@ -548,7 +552,7 @@ el("circle",{cx:90,cy:45,r:10.5,fill:"#3a3a3a",stroke:"#1d1d1d","stroke-width":.
 const actBtn=el("circle",{cx:90,cy:45,r:8.1,fill:"url(#yel)",stroke:"#8a6500","stroke-width":.5,style:"cursor:pointer"});
 label("SERVE",90,64,6);
 function pressActVisual(down){ actBtn.setAttribute("r",down?7.5:8.1); }
-actBtn.addEventListener("pointerdown",e=>{ e.preventDefault(); actQueue++; pressActVisual(true); });
+actBtn.addEventListener("pointerdown",e=>{ e.preventDefault(); inputQ.push("act"); pressActVisual(true); });
 ["pointerup","pointerleave","pointercancel"].forEach(ev=>actBtn.addEventListener(ev,()=>pressActVisual(false)));
 
 // Joystick (-80,-45)
@@ -746,13 +750,16 @@ function init3D(){
   const strand=new THREE.Group(); strand.visible=false; scene.add(strand);
   const bulbs=[], pts=[];
   const bulbGeo=new THREE.SphereGeometry(3.2,12,8);
-  const order=cells.slice().sort((a,b)=>a.idx-b.idx);
+  const order=cells.map(cl=>({idx:cl.idx,r:cl.r,c:cl.c}))
+    .concat(Object.entries(DARK_LEDS).map(([i,[r,c]])=>({idx:+i,r,c,dark:true})))
+    .sort((a,b)=>a.idx-b.idx);
   for(const cl of order){
-    const m=new THREE.Mesh(bulbGeo,new THREE.MeshBasicMaterial({color:0x222222})); m.position.set(cellX(cl.c),BASE_T+6,cellZ(cl.r));
-    strand.add(m); bulbs.push({idx:cl.idx,mesh:m}); pts.push(m.position.clone());
+    const m=new THREE.Mesh(bulbGeo,new THREE.MeshBasicMaterial({color:cl.dark?0x101010:0x222222})); m.position.set(cellX(cl.c),BASE_T+6,cellZ(cl.r));
+    strand.add(m); if(!cl.dark) bulbs.push({idx:cl.idx,mesh:m}); pts.push(m.position.clone());
     const cv=document.createElement("canvas"); cv.width=64; cv.height=40; const g=cv.getContext("2d");
     g.fillStyle="rgba(0,0,0,.7)"; g.beginPath(); g.roundRect ? g.roundRect(2,2,60,36,10) : g.rect(2,2,60,36); g.fill();
-    g.fillStyle="#ffd27a"; g.font="700 26px ui-monospace,Consolas,monospace"; g.textAlign="center"; g.textBaseline="middle"; g.fillText(String(cl.idx),32,22);
+    g.fillStyle=cl.dark?"#8f9aa3":"#ffd27a"; g.font="700 26px ui-monospace,Consolas,monospace"; g.textAlign="center"; g.textBaseline="middle"; g.fillText(String(cl.idx),32,22);
+    if(cl.dark){ g.strokeStyle="#8f9aa3"; g.lineWidth=2; g.setLineDash([4,3]); g.strokeRect(5,5,54,30); }
     const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),depthTest:false}));
     sp.scale.set(17,10.6,1); sp.position.set(cellX(cl.c),TOP_Y+12,cellZ(cl.r)); sp.renderOrder=5; strand.add(sp);
   }
@@ -813,10 +820,11 @@ function init3D(){
     const r=renderer.domElement.getBoundingClientRect();
     ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
     ray.setFromCamera(ndc,camera);
-    if(ray.intersectObjects([cup,bezel]).length){ actQueue++; pressActVisual(true); setTimeout(()=>pressActVisual(false),140); }
+    if(ray.intersectObjects([cup,bezel]).length){ inputQ.push("act"); pressActVisual(true); setTimeout(()=>pressActVisual(false),140); }
   });
 
-  three={resize,renderer,scene,camera,controls,composer,cells,bulbs,acrylic,strand,texCanvas,panelTex,glowCanvas,glowTex,joy,cup};
+  const xrayMats=[counterMat,stationMat];
+  three={xrayMats,resize,renderer,scene,camera,controls,composer,cells,bulbs,acrylic,strand,texCanvas,panelTex,glowCanvas,glowTex,joy,cup};
 }
 
 /* ----- camera views ----- */
@@ -919,6 +927,7 @@ xrayBtn.addEventListener("click",()=>{
   three.strand.visible=xray;
   three.acrylic.visible=!xray;
   three.cells.forEach(cl=>cl.mesh.visible=!xray);
+  three.xrayMats.forEach(m=>{ m.transparent=xray; m.opacity=xray?.28:1; m.depthWrite=!xray; m.needsUpdate=true; });
   if(xray && !camAnim) goView("top");
 });
 const helpEl=document.getElementById("help");
@@ -940,7 +949,7 @@ function serialLine(seconds){
   const ar=S.playerRow+S.faceDr, ac=S.playerCol+S.faceDc;
   let target=0; if(onMap(ar,ac)) target = tileAt(ar,ac)==='.' ? 11 : stationAt(ar,ac);
   const st=["READY","PLAY","OVER"][S.state];
-  const line=`${st} | square ${ROW_NAMES[S.playerRow]}${S.playerCol+1} ${facing} | ahead: ${TILE_NAMES[target]} | ${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,"0")} | ${S.score} pt | bulb ${ledAt(S.playerRow,S.playerCol)}`;
+  const line=`${st} | square ${ROW_NAMES[S.playerRow]}${S.playerCol+1} ${facing} | ahead: ${TILE_NAMES[target]} | ${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,"0")} | ${S.score} pt | address ${ledAt(S.playerRow,S.playerCol)} · bulb ${ledAt(S.playerRow,S.playerCol)+1}`;
   if(line!==lastSerial){ serialEl.textContent=line; lastSerial=line; }
 }
 
@@ -953,9 +962,9 @@ function renderLcd(cells,screen){
 }
 const shownDigits=[];
 function frame(now){
-  if(S.state!==PLAYING && actQueue===0) keyTaps.length=0;   // stick pushes before the round starts do nothing
-  if(S.state===PLAYING){ if(timeLeftMs()<=0) endGame(); else handleMovement(); }
-  handleInteract();
+  if(S.state===PLAYING && timeLeftMs()<=0) endGame();
+  processInputs();
+  if(S.state===PLAYING) handleMovement();
   const t=gameMillis();
   let roundSeconds=0, stoveSeconds=0;
   if(S.state===PLAYING){

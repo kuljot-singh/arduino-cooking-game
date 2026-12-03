@@ -125,6 +125,9 @@ const LEDS = [
 ];
 const ROWS = 9, COLS = 13, START_ROW = 6, START_COL = 6, NUM_LEDS = 100;
 const ROW_NAMES = "ABCDEFGHI";
+// The seven dark strand positions under blocks (address: [row, col]). Each sits on the only tile
+// next to both of its route neighbours; they stay dark and blocked during play.
+const DARK_LEDS = {12:[7,6], 25:[6,10], 28:[4,9], 32:[3,6], 36:[5,6], 62:[1,6], 72:[4,3]};
 
 /* ======================= Game constants (OvercookedSketch_V16.ino) ======================= */
 const GAME_DURATION = 180000, COOK_SECONDS = 5, BURN_SECONDS = 5, CHOPS_REQUIRED = 5;
@@ -362,27 +365,40 @@ function interact(){
 }
 
 /* ======================= Input ======================= */
-let actQueue = 0;
+const inputQ = [];   // ACT presses ("act") and keyboard taps ([dr,dc]), kept in the order they arrived
 const keyDirs = [];          // held keyboard directions, newest last
 let stickDir = [0,0];        // from the on-screen joystick
 function currentDir(){
   if(stickDir[0]||stickDir[1]) return stickDir;
   return keyDirs.length ? keyDirs[keyDirs.length-1].d : [0,0];
 }
-const keyTaps = [];          // keyboard presses: each one is at least one step, even a very quick tap
 function step(dr,dc,now){
   S.joyStepped=true; S.lastMove=now; S.faceDr=dr; S.faceDc=dc;
   const nr=S.playerRow+dr, nc=S.playerCol+dc;
   if(!onMap(nr,nc) || tileAt(nr,nc)!=='.') return;   // blocked: just turn
   S.playerRow=nr; S.playerCol=nc;
 }
+// One queue, processed in arrival order, so "ACT then Right" in the same frame chops before it moves.
+// A tap is always at least one step (even a very quick one); movement entered before PLAY is discarded.
+function processInputs(){
+  while(inputQ.length){
+    const ev=inputQ.shift(), now=gameMillis();
+    if(ev==="act"){
+      if(S.state===PLAYING){
+        if(timeLeftMs()<=0) endGame();
+        else { updatePrep(now); interact(); }
+      } else if(S.state===READY_SCREEN || now - S.gameOverAt >= 2500){
+        startGame();
+      }
+    } else if(S.state===PLAYING){
+      step(ev[0],ev[1],now);
+      S.joyDr=ev[0]; S.joyDc=ev[1]; S.joySince=now-JOY_SETTLE_MS;   // holding the key keeps repeating
+    }
+  }
+}
+// Held stick or key: 40 ms settle, then a step every 150 ms (as in the sketch).
 function handleMovement(){
   const now=gameMillis();
-  while(keyTaps.length){
-    const [tr,tc]=keyTaps.shift();
-    step(tr,tc,now);
-    S.joyDr=tr; S.joyDc=tc; S.joySince=now-JOY_SETTLE_MS;   // holding the key keeps repeating
-  }
   const [dr,dc] = currentDir();
   if(dr!==S.joyDr || dc!==S.joyDc){ S.joyDr=dr; S.joyDc=dc; S.joySince=now; S.joyStepped=false; }
   if(dr===0 && dc===0) return;
@@ -390,25 +406,13 @@ function handleMovement(){
   if(S.joyStepped && now - S.lastMove < MOVE_DELAY) return;
   step(dr,dc,now);
 }
-function handleInteract(){
-  while(actQueue>0){
-    actQueue--;
-    const now=gameMillis();
-    if(S.state===PLAYING){
-      if(timeLeftMs()<=0) endGame();
-      else { updatePrep(now); interact(); }
-    } else if(S.state===READY_SCREEN || now - S.gameOverAt >= 2500){
-      startGame();
-    }
-  }
-}
 const KEYMAP = {ArrowUp:[-1,0],KeyW:[-1,0],ArrowDown:[1,0],KeyS:[1,0],ArrowLeft:[0,-1],KeyA:[0,-1],ArrowRight:[0,1],KeyD:[0,1]};
 function typingInField(e){ const t=e.target; return t && (t.tagName==="INPUT" || t.tagName==="TEXTAREA"); }
 window.addEventListener("keydown",e=>{
   if(typingInField(e)) return;
-  if(KEYMAP[e.code]){ e.preventDefault(); if(!keyDirs.some(k=>k.code===e.code)){ keyDirs.push({code:e.code,d:KEYMAP[e.code]}); if(S.state===PLAYING) keyTaps.push(KEYMAP[e.code]); } return; }
+  if(KEYMAP[e.code]){ e.preventDefault(); if(!keyDirs.some(k=>k.code===e.code)){ keyDirs.push({code:e.code,d:KEYMAP[e.code]}); inputQ.push(KEYMAP[e.code]); } return; }
   if(e.code==="Space"||e.code==="Enter"||e.code==="NumpadEnter"){
-    e.preventDefault(); if(!e.repeat){ actQueue++; pressActVisual(true); }
+    e.preventDefault(); if(!e.repeat){ inputQ.push("act"); pressActVisual(true); }
   }
 });
 window.addEventListener("keyup",e=>{
@@ -523,7 +527,7 @@ el("circle",{cx:90,cy:45,r:10.5,fill:"#3a3a3a",stroke:"#1d1d1d","stroke-width":.
 const actBtn=el("circle",{cx:90,cy:45,r:8.1,fill:"url(#yel)",stroke:"#8a6500","stroke-width":.5,style:"cursor:pointer"});
 label("SERVE",90,64,6);
 function pressActVisual(down){ actBtn.setAttribute("r",down?7.5:8.1); }
-actBtn.addEventListener("pointerdown",e=>{ e.preventDefault(); actQueue++; pressActVisual(true); });
+actBtn.addEventListener("pointerdown",e=>{ e.preventDefault(); inputQ.push("act"); pressActVisual(true); });
 ["pointerup","pointerleave","pointercancel"].forEach(ev=>actBtn.addEventListener(ev,()=>pressActVisual(false)));
 
 // Joystick (-80,-45)
@@ -660,6 +664,7 @@ function drawBoard(){
   // strand route
   if(optRoute){
     const pos=[]; for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++) if(LEDS[r][c]>=0) pos[LEDS[r][c]]=[FRAME+c*CELL+CELL/2,FRAME+r*CELL+CELL/2];
+    for(const [i,[r,c]] of Object.entries(DARK_LEDS)) pos[+i]=[FRAME+c*CELL+CELL/2,FRAME+r*CELL+CELL/2];
     ctx.strokeStyle="rgba(255,150,40,.9)"; ctx.lineWidth=3; ctx.setLineDash([8,6]); ctx.beginPath();
     let started=false, prev=null;
     for(let i=0;i<NUM_LEDS;i++){ if(!pos[i]) continue; if(!started){ ctx.moveTo(...pos[i]); started=true; } else ctx.lineTo(...pos[i]); prev=pos[i]; }
@@ -672,9 +677,12 @@ function drawBoard(){
     for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){ const i=LEDS[r][c]; if(i<0) continue;
       const x=FRAME+c*CELL+CELL/2, y=FRAME+r*CELL+CELL-14;
       ctx.fillStyle="rgba(0,0,0,.6)"; rr(x-15,y-9,30,18,5); ctx.fill(); ctx.fillStyle="#ffd27a"; ctx.fillText(String(i),x,y); }
+    for(const [i,[r,c]] of Object.entries(DARK_LEDS)){ const x=FRAME+c*CELL+CELL/2, y=FRAME+r*CELL+CELL-14;
+      ctx.fillStyle="rgba(0,0,0,.7)"; rr(x-15,y-9,30,18,5); ctx.fill(); ctx.setLineDash([3,2]); ctx.strokeStyle="#8f9aa3"; ctx.lineWidth=1.5; ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle="#8f9aa3"; ctx.fillText(String(i),x,y); }
   }
   if(findBulb!==null){
     let hit=null; for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++) if(LEDS[r][c]===findBulb) hit=[r,c];
+    if(!hit && DARK_LEDS[findBulb]) hit=DARK_LEDS[findBulb];
     if(hit){ const x=FRAME+hit[1]*CELL, y=FRAME+hit[0]*CELL; ctx.strokeStyle="#4fd1ff"; ctx.lineWidth=5; rr(x+3,y+3,CELL-6,CELL-6,10); ctx.stroke(); }
   }
   // coordinate labels
@@ -695,7 +703,8 @@ document.getElementById("optFind").addEventListener("input",e=>{
   findBulb=n;
   let hit=null; for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++) if(LEDS[r][c]===n) hit=[r,c];
   findInfo.textContent = hit ? `Address ${n} (bulb ${n+1} counting from 1) = square ${ROW_NAMES[hit[0]]}${hit[1]+1}`
-    : (n<=74 ? `Address ${n} is hidden under a counter (stays dark)` : `Address ${n} is unused (tail of the strand)`);
+    : DARK_LEDS[n] ? `Address ${n} (bulb ${n+1}) sits under the ${({'#':'counter'})[tileAt(...DARK_LEDS[n])]||STATION_INFO[tileAt(...DARK_LEDS[n])].name.toLowerCase()} at ${ROW_NAMES[DARK_LEDS[n][0]]}${DARK_LEDS[n][1]+1}: it stays dark`
+    : `Address ${n} (bulb ${n+1}) is in the unused tail (75-99)`;
 });
 document.getElementById("resetBest").addEventListener("click",()=>{ highScore=0; saveBest(); });
 
@@ -709,7 +718,7 @@ function serialLine(seconds){
   let target=0; if(onMap(ar,ac)) target = tileAt(ar,ac)==='.' ? 11 : stationAt(ar,ac);
   const st=["READY","PLAY","OVER"][S.state];
   const line=`${st} R${S.playerRow} C${S.playerCol} ${facing} | ahead ${TILE_NAMES[target]} | ${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,"0")} | ${S.score} pt`
-    + `   (square ${ROW_NAMES[S.playerRow]}${S.playerCol+1}, bulb ${ledAt(S.playerRow,S.playerCol)})`;
+    + `   (square ${ROW_NAMES[S.playerRow]}${S.playerCol+1}, address ${ledAt(S.playerRow,S.playerCol)} · bulb ${ledAt(S.playerRow,S.playerCol)+1})`;
   if(line!==lastSerial){ serialEl.textContent=line; lastSerial=line; }
 }
 
@@ -721,8 +730,9 @@ function renderLcd(cells,screen){
 }
 const shownDigits=[];
 function frame(){
-  if(S.state===PLAYING){ if(timeLeftMs()<=0) endGame(); else handleMovement(); }
-  handleInteract();
+  if(S.state===PLAYING && timeLeftMs()<=0) endGame();
+  processInputs();
+  if(S.state===PLAYING) handleMovement();
   const now=gameMillis();
   let roundSeconds=0, stoveSeconds=0;
   if(S.state===PLAYING){
