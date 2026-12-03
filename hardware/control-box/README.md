@@ -12,9 +12,9 @@ Clock legs occupy columns 1–6 and score legs occupy 15–19, 20–24 and 25–
 
 ## Printing and fit
 
-Open the 3MF as a Bambu Studio project. Its X1 Carbon slice uses a 0.4 mm nozzle, PLA on textured PEI, 0.20 mm layers, three walls and 15% gyroid infill. The housing prints face down with supports and brim off. Bambu Studio estimates 5 h 54 min 44 s and 217.79 g. Both display openings were checked across all 15 layers of the printed face.
+Open the supplied 3MF as a Bambu Studio project and print the housing directly on the X1 Carbon. Its slice uses a 0.4 mm nozzle, PLA on textured PEI, 0.20 mm layers, three walls and 15% gyroid infill. The housing prints face down with supports and brim off. Bambu Studio estimates 5 h 54 min 44 s and 217.79 g. Both display openings were checked across all 15 layers of the printed face.
 
-Print the fit sheet at Actual Size on landscape US Letter. Its calibration mark should measure 50 mm. Temporarily mount the populated board and check the real lead clearance and the view from the player's position before fastening. Physical fit is pending. [Fit sheet](https://github.com/kuljot-singh/arduino-cooking-game/releases/download/control-box-v16-wire22/COOKED-V16-recessed-fit-template.pdf) · [Dimensioned drawings](https://github.com/kuljot-singh/arduino-cooking-game/releases/download/control-box-v16-wire22/COOKED-V16-recessed-drawings.pdf)
+On the finished print, rest the wired breadboard on its posts. Before securing it, check that the tallest wire clears the lid and the clock and score are readable from the player's position. The paper fit sheet is optional. If used, print at Actual Size on landscape US Letter and check its 50 mm mark. [Fit sheet](https://github.com/kuljot-singh/arduino-cooking-game/releases/download/control-box-v16-wire22/COOKED-V16-recessed-fit-template.pdf) · [Dimensioned drawings](https://github.com/kuljot-singh/arduino-cooking-game/releases/download/control-box-v16-wire22/COOKED-V16-recessed-drawings.pdf)
 
 ## Editing
 
