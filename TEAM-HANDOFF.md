@@ -2,14 +2,20 @@
 
 December 2, 2026
 
-## Current state
+## V15 handoff
+
+The [V15 sketch and wiring](README.md#v15-for-the-arduino-uno) use an independent bus for each four-pin LCD. Order SDA/SCL go to D12/D13 and kitchen SDA/SCL go to A4/A5. Both backpacks can keep the same address. The team subsequently reported that the clock and ACT button work and the score shows zero with a dim top segment. The physical V15 display test and final board layout are still open.
+
+The Uno build uses 24,798 bytes of flash and 953 bytes of static RAM. Software tests covered matching LCD addresses, either screen alone, and losing a screen during play. On the reference board and all five proposed layouts, simulated rounds served six orders and ended at 180 seconds.
+
+## Earlier V14 bench checkpoint
 
 - **Firmware** — The team's normal firmware is V14. Before the bench diagnostic was loaded, the ELEGOO Uno R3 was flashed with V14 over USB. AVRDUDE verified all 21,572 bytes, and the running sketch reported `READY … 3:00 … 0 pt` at 115200 baud. V14 uses 995 bytes of static SRAM. GitHub `main` was checked at `8b76c8a`. The matching Arduino IDE entry point is `OvercookedSketch_V14/OvercookedSketch_V14.ino`, with `TimerDisplays.h` in the same folder. The Mac recognized the Uno on USB during the clock diagnostic. The temporary diagnostic is currently on the board. Restore V14 after the bench test. [V14 source](https://github.com/kuljot-singh/arduino-cooking-game/tree/8b76c8a/OvercookedSketch_V14)
 - **Power fault** — The Uno's ON light went out with the harness connected. The bare board powered on, and the large breadboard could stay connected once the small 74HC595 breadboard was disconnected. With the small board rewired and reconnected, the ON light stayed on. The particular jumper or connection that caused the fault is still unknown.
 - **Clock** — The display was initially blank. It later lit partially. The report was one blank active digit and two positions showing the top, middle and upper-left bars plus dots. The exact position of the blank active digit still needs confirmation. With the display upright, the expected startup is `[blank] [3.] [0] [0]`. After ACT and one second it should be `[blank] [2.] [5] [9]`. The physical countdown and three score digits still need a complete test.
 - **Controls and LCDs** — The yellow ACT button, joystick movement, parallel order LCD, and one I²C kitchen LCD previously worked on V13. The ACT button and LCDs were disconnected at the clock-only checkpoint. Check the current bench state before relying on the earlier hookups. V14 expects four-pin 5 V, 16×2 I²C screens. The last confirmed inventory had one working four-pin LCD. The second matching LCD and independent addresses are still unconfirmed. With two LCDs, lower address is orders and `SWAP_LCDS` reverses the roles. With one detected LCD, V14 alternates order and kitchen pages. [V14 LCD setup](https://github.com/kuljot-singh/arduino-cooking-game/blob/8b76c8a/README.md#v14-with-two-four-pin-lcds)
 
-## Latest clock diagnostic
+## Earlier clock diagnostic
 
 The temporary diagnostic was uploaded with verification and can drive one segment on one digit through the existing 74HC595 harness. It reports the expected output and exact pin numbers at 115200 baud. Positions below are numbered 1–4 from the left.
 

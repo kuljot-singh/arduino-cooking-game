@@ -1,10 +1,27 @@
 # Arduino cooking game
 
+## V15 for the Arduino Uno
+
+Open the [V15 sketch](OvercookedSketch_V15/OvercookedSketch_V15.ino) with all four companion files in the same folder. In Arduino IDE, install **Arduino AVR Boards** from Boards Manager. From Library Manager, install **Adafruit NeoPixel**, **hd44780 by Bill Perry**, and **SoftwareWire by Testato and Koepel** (tested with 1.6.0). Select **Arduino Uno**.
+
+| Four-pin 5 V LCD | SDA | SCL | Default page |
+|---|---|---|---|
+| Order | D12 | D13 | Current order and plate |
+| Kitchen | A4 | A5 | Chef's hands, stove and chopping board |
+
+Connect both LCDs' VCC to 5V and GND to GND. Each has its own data and clock wires, so both backpacks can use the same address. With one detected LCD, it alternates pages every two seconds during normal play. With both absent, the button, clock, score and game still run. Set `SWAP_LCDS` to `true` to exchange the pages between two screens.
+
+After upload, the timer should show **3.00** and the score **0**. Press ACT to start. One second later, look for **2.59**. The first order is bun and cooked meat, worth **20** points.
+
+The [board layout](OvercookedSketch_V15/BoardLayout.h) uses the provisional 9 × 13 map. LED 0 enters under the edge counter at A2 and stays dark. Addresses 1–67 follow the walkable tiles. The other 32 LEDs stay off. When the team picks a final layout, copy its grid, start coordinates and firmware LED map from the planner export and assemble the strand in the exported order.
+
+## Earlier V13 build
+
 V13 runs a three-minute cooking game on an ELEGOO Uno R3. The **parallel LCD** shows the order and plate. The **I²C LCD** shows the chef's hands, stove and chopping progress. A four-digit 5461AS shows the clock as `3.00`, `2.59` … `0.00`, and three 5161AS displays show points. If the kitchen LCD is unavailable, the parallel LCD alternates between the two pages.
 
-**Picking up the physical build?** Both LCDs, the yellow ACT button and joystick movement work. The clock is partially wired. Start with the [December 2 assembly handoff](BUILD-STATUS.md) to see the last confirmed wires and exactly where to resume.
+The [V13 assembly notes](BUILD-STATUS.md) record the earlier parallel-LCD wiring and the first clock connections. The [team handoff](TEAM-HANDOFF.md) lists later bench results.
 
-## Build and upload
+### Build and upload V13
 
 1. **Start with the [V13 build guide](TONIGHT-BUILD.md).** Each stage gives the exact connections and what you should see before moving on. Set out eight 1 kΩ, thirteen 220 Ω, and one 330 Ω resistor. A jumper to ground sets the contrast on the parallel order LCD. The kitchen LCD needs only four wires.
 2. Install **Arduino AVR Boards**, **Adafruit NeoPixel**, **LiquidCrystal**, and **hd44780 by Bill Perry** in Arduino IDE. Open the [V13 sketch](OvercookedSketch_V13/OvercookedSketch_V13.ino) from its folder, select **Arduino Uno** and its USB port, then upload. Center the joystick and release ACT while the Uno starts up.

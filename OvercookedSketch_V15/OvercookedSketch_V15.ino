@@ -5,11 +5,12 @@
 #include <EEPROM.h>
 
 #include "TimerDisplays.h"   // same file as V13/V14
-#include "SoftI2cLcd.h"      // the order LCD's own two-wire driver
+#include "OrderLcd.h"
+#include "BoardLayout.h"
 
 // V15 = V14 with each LCD on its OWN pair of wires, so the two I2C backpacks can
 // keep the same address (no soldering needed). Game rules, map, joystick, clock
-// and score digits are unchanged from V13/V14.
+// and score digits match V14. Only floor tiles light on the planner's reference route.
 //   ORDER LCD   (backpack SDA -> D12, SCL -> D13) shows the order, what the
 //               plate still needs and messages.
 //   KITCHEN LCD (backpack SDA -> A4,  SCL -> A5)  shows the held ingredient and
@@ -24,11 +25,8 @@
 // ---------- Pins ----------
 const uint8_t ORDER_LCD = 0, KITCHEN_LCD = 1;
 const bool SWAP_LCDS = false;               // true: order and kitchen screens trade places
-const uint8_t ORDER_SDA = 12, ORDER_SCL = 13;
-SoftI2cLcd orderLcd(ORDER_SDA, ORDER_SCL);  // order LCD on D12/D13
-hd44780_I2Cexp kitchenLcd;                  // kitchen LCD on A4 (SDA) / A5 (SCL)
-const uint8_t SOFT = 0, HARD = 1;           // which physical LCD
-uint8_t screens[2];                         // [0] = order screen, [1] = kitchen screen
+hd44780_I2Cexp kitchenLcd;                  // hardware bus on A4 (SDA) / A5 (SCL)
+hd44780* screens[2];                        // logical order screen, then kitchen screen
 uint8_t screenCount = 0;                    // how many LCDs are working
 TimerDisplays timers;
 const int LED_PIN    = 6;
@@ -53,19 +51,9 @@ const int COOK_SECONDS = 5;
 const int BURN_SECONDS = 5;
 const uint8_t CHOPS_REQUIRED = 5;
 const unsigned long ACT_DEBOUNCE_MS = 25;
-const int NUM_LEDS = 100;
-const bool SHOW_HINTS = true;   // V10 default, optional during playtesting
-// Brightness (0-255). Floor squares shine straight through the acrylic, so they run
-// soft. Station LEDs shine through the acrylic, a 28 mm printed block and a tile,
-// so they run at full brightness or their hints, timers and blinks can't be seen.
-const uint8_t FLOOR_BRIGHTNESS   = 60;   // floor, chef, facing glow, flashes
-const uint8_t STATION_BRIGHTNESS = 255;  // the 10 station squares
-// Floor colors are scaled by FLOOR_BRIGHTNESS, so values below 5 show as off
-const uint8_t FLOOR_GLOW    = 16;    // empty floor
-const uint8_t FACING_GLOW   = 48;    // floor square the chef is facing
-const int     DIM           = 8;     // station brightness divisors:
-const int     HINT          = 3;     //   dim, hinted, facing = full
-const unsigned long BLINK_MS = 250;  // ready / burnt stations blink this fast
+const uint8_t FLOOR_BRIGHTNESS = 60;
+const uint8_t FLOOR_GLOW = 16;
+const uint8_t FACING_GLOW = 48;
 
 // ---------- Items and stations ----------
 // Items 1-5 are also the IDs of their grab stations.
@@ -90,54 +78,19 @@ const char itemNames[][5] PROGMEM = {"", "BUN", "MEAT", "TOM", "LET", "CHZ"};
 // Provisional preparation-weighted points, indexed by item ID.
 const uint8_t itemPoints[] PROGMEM = {0, 5, 15, 10, 10, 5};
 
-// LED color for each station (R, G, B)
-const uint8_t stationRGB[NUM_STATIONS + 1][3] PROGMEM = {
-  {0, 0, 0},
-  {180, 90, 0},    // bun
-  {110, 20, 0},    // meat
-  {255, 0, 0},     // tomato
-  {0, 200, 0},     // lettuce
-  {255, 200, 0},   // cheese
-  {0, 200, 200},   // chopping board
-  {255, 50, 0},    // stove
-  {0, 60, 255},    // plating
-  {200, 0, 255},   // bell
-  {160, 160, 160}  // trash
+// The chef takes the color of the held ingredient.
+const uint8_t itemRGB[NUM_ITEMS + 1][3] PROGMEM = {
+  {0, 0, 0}, {180, 90, 0}, {110, 20, 0}, {255, 0, 0}, {0, 200, 0}, {255, 200, 0}
 };
 
 // Food state for the item in the chef's hands
 const uint8_t RAW = 0, READY = 1, BURNT = 2;
 
-// ---------- Map (stored in flash) ----------
-// # counter/wall (no LED) | . floor (the only walkable squares)
-// B bun | M meat | T tomato | L lettuce | H cheese      (grab stations)
-// C chopping | K cooking | P plating | S submit bell | X trash
-// Stations can sit on the outer ring; they get an LED like any other square.
-// The LED order only depends on where the counters (#) are.
-const int ROWS = 9;
-const int COLS = 13;
-const char grid[ROWS][COLS + 1] PROGMEM = {
-  "####BMTLH####",
-  "#...........#",
-  "#...........#",
-  "C...##P##...K",
-  "#...##S##...#",
-  "#...........#",
-  "#...........#",
-  "#...........#",
-  "######X######"
-};
-
-int8_t ledIndex[ROWS][COLS];
-static_assert(NUM_LEDS <= 127, "Use a wider LED index when expanding the strand");
-int ledCount = 0;
 // The fixed-address strand has 100 LEDs. Keep 100 here so the unused ones
 // get an explicit "off" on every update.
 Adafruit_NeoPixel strip(NUM_LEDS, LED_PIN, NEO_GRB + NEO_KHZ800);
 
 // ---------- Player ----------
-const int START_ROW = 6;
-const int START_COL = 6;
 int playerRow = START_ROW;
 int playerCol = START_COL;
 int faceDr = -1;           // facing direction (row step, col step); starts facing up
@@ -177,7 +130,6 @@ int ordersDone = 0;
 int highScore = 0;
 bool newHighScore = false;
 int lastStoveSeconds = -1;
-unsigned long lastBlinkSlot = 0;
 
 // ---------- Order and plate ----------
 // Each current recipe calls for one READY copy of each item in its mask.
@@ -205,7 +157,6 @@ unsigned long flashUntil = 0;
 bool flashOn = false;
 const unsigned long LOCAL_FLASH_MS = 300;
 bool localFlashOn = false;
-uint8_t localFlashBrightness = 0;
 int localFlashPixel = -1;
 unsigned long localFlashStart = 0;
 
@@ -244,6 +195,25 @@ bool pressed(int pin) { return digitalRead(pin) == LOW; }
 char tileAt(int r, int c) { return (char)pgm_read_byte(&grid[r][c]); }
 
 bool onMap(int r, int c) { return r >= 0 && r < ROWS && c >= 0 && c < COLS; }
+
+bool validBoardLayout() {
+  if (!onMap(START_ROW, START_COL) || tileAt(START_ROW, START_COL) != '.') return false;
+  uint8_t used[(NUM_LEDS + 7) / 8] = {};
+  for (int r = 0; r < ROWS; ++r) {
+    for (int c = 0; c < COLS; ++c) {
+      const int led = floorLedAt(r, c);
+      if (tileAt(r, c) != '.') {
+        if (led != -1) return false;
+        continue;
+      }
+      if (led < 0 || led >= NUM_LEDS) return false;
+      const uint8_t bit = 1U << (led % 8);
+      if (used[led / 8] & bit) return false;
+      used[led / 8] |= bit;
+    }
+  }
+  return true;
+}
 
 // Station ID on this square (0 = floor or counter)
 int stationAt(int r, int c) {
@@ -307,20 +277,6 @@ int secsUntil(unsigned long t, unsigned long now) {
   return ms <= 0 ? 0 : (ms + 999) / 1000;
 }
 
-// Is any ingredient of this kind already in hand or on a prep station?
-bool inProgress(int item) {
-  return held == item || prep[0].item == item || prep[1].item == item;
-}
-
-// ---------- The two physical LCDs ----------
-int scrSetCursor(uint8_t s, uint8_t col, uint8_t row) {
-  return screens[s] == SOFT ? orderLcd.setCursor(col, row) : kitchenLcd.setCursor(col, row);
-}
-size_t scrWrite(uint8_t s, char ch) {
-  return screens[s] == SOFT ? orderLcd.write((uint8_t)ch) : kitchenLcd.write((uint8_t)ch);
-}
-Print& scrPrint(uint8_t s) { if (screens[s] == SOFT) return orderLcd; return kitchenLcd; }
-
 // ---------- LCD text helpers ----------
 // Compose the two logical pages now. The main loop transfers changed cells
 // one at a time so a full screen over I2C cannot suspend the segment scan.
@@ -367,6 +323,7 @@ void serviceLcd(unsigned long now) {
   // Each controller advances its cursor after a write. Remember where that
   // leaves it so adjacent dirty cells use just one data transfer apiece.
   for (uint8_t screen = 0; screen < screenCount; ++screen) {
+    hd44780& lcd = *screens[screen];
     for (uint8_t row = 0; row < 2; ++row) {
       const uint8_t page = (view & (1U << row)) ? KITCHEN_LCD : screen;
       for (uint8_t col = 0; col < 16; ++col) {
@@ -374,7 +331,7 @@ void serviceLcd(unsigned long now) {
         if (shownRows[screen][row][col] == next) continue;
         const uint8_t cell = row * 16 + col;
         const bool seek = nextCell[screen] != cell;
-        if ((seek && scrSetCursor(screen, col, row) != 0) || scrWrite(screen, next) != 1) {
+        if ((seek && lcd.setCursor(col, row) != 0) || lcd.write(next) != 1) {
           dropScreen(screen, now);
           return;
         }
@@ -406,10 +363,8 @@ void showMessageF(const __FlashStringHelper* line1, const __FlashStringHelper* l
 void nope(const __FlashStringHelper* line1, const __FlashStringHelper* line2) {
   int r = playerRow + faceDr;
   int c = playerCol + faceDc;
-  localFlashPixel = onMap(r, c) ? ledIndex[r][c] : -1;
-  localFlashBrightness = onMap(r, c) && stationAt(r, c) ? STATION_BRIGHTNESS
-                                                       : FLOOR_BRIGHTNESS;
-  if (localFlashPixel < 0) localFlashPixel = ledIndex[playerRow][playerCol];
+  localFlashPixel = onMap(r, c) ? floorLedAt(r, c) : -1;
+  if (localFlashPixel < 0) localFlashPixel = floorLedAt(playerRow, playerCol);
   localFlashStart = gameMillis();
   localFlashOn = true;
   boardDirty = true;
@@ -515,46 +470,13 @@ void updateDisplay(int stoveSeconds) {
 }
 
 // ---------- LED drawing ----------
-uint32_t scaledColor(int s, int d) {
-  return strip.Color(pgm_read_byte(&stationRGB[s][0]) / d,
-                     pgm_read_byte(&stationRGB[s][1]) / d,
-                     pgm_read_byte(&stationRGB[s][2]) / d);
-}
-
-// Should this station glow as a "go here next" hint?
-bool isHint(int s) {
-  if (!SHOW_HINTS || state != PLAYING) return false;
-  uint8_t missing = missingItems();
-  if (s <= NUM_ITEMS) {
-    // Empty hands: crates for items the plate still needs
-    return held == 0 && (missing & bitOf(s)) && !inProgress(s);
-  }
-  if (s == ST_CHOP || s == ST_COOK) {
-    return prepOf(s).phase == P_EMPTY && held && heldState == RAW && prepStationFor(held) == s;
-  }
-  if (s == ST_PLATE) return held && heldState == READY && (missing & bitOf(held));
-  if (s == ST_BELL)  return plateMatchesOrder();
-  if (s == ST_TRASH) return held ? heldState == BURNT : plateHasMistake();
-  return false;
-}
-
-uint32_t stationLed(int s, bool facing) {
-  if (state == PLAYING && (s == ST_CHOP || s == ST_COOK)) {
-    const PrepStation& p = prepOf(s);
-    bool blinkOn = (gameMillis() / BLINK_MS) % 2 == 0;
-    if (p.phase == P_PREP)  return scaledColor(s, 1);                                   // busy: solid
-    if (p.phase == P_READY) return blinkOn ? strip.Color(0, 255, 0) : scaledColor(s, DIM); // ready: green blink
-    if (p.phase == P_BURNT) return blinkOn ? strip.Color(255, 0, 0) : 0;                // burnt: red blink
-  }
-  if (facing) return scaledColor(s, 1);
-  return scaledColor(s, isHint(s) ? HINT : DIM);
-}
-
-// Chef color = what's in hand: white = empty, dim = raw, bright = ready, red = burnt
 uint32_t playerColor() {
   if (state != PLAYING || held == 0) return strip.Color(255, 255, 255);
   if (heldState == BURNT) return strip.Color(255, 0, 0);
-  return scaledColor(held, heldState == RAW ? 2 : 1);
+  const uint8_t divisor = heldState == RAW ? 2 : 1;
+  return strip.Color(pgm_read_byte(&itemRGB[held][0]) / divisor,
+                     pgm_read_byte(&itemRGB[held][1]) / divisor,
+                     pgm_read_byte(&itemRGB[held][2]) / divisor);
 }
 
 // Scale a color to a brightness level 0-255 (same math the NeoPixel library's
@@ -572,21 +494,18 @@ void drawBoard() {
   int fc = playerCol + faceDc;
   const bool showFacing = state == PLAYING;
   const uint32_t flash = dimTo(flashColor, FLOOR_BRIGHTNESS);
-  const int chefPixel = ledIndex[playerRow][playerCol];
+  const int chefPixel = floorLedAt(playerRow, playerCol);
   strip.clear();
   for (int r = 0; r < ROWS; r++) {
     for (int c = 0; c < COLS; c++) {
-      int idx = ledIndex[r][c];
+      int idx = floorLedAt(r, c);
       if (idx < 0) continue;
       bool facing = showFacing && r == fr && c == fc;
-      int s = stationAt(r, c);
       uint32_t color;
       if (flashOn && idx != chefPixel) {
         color = flash;
       } else if (idx == chefPixel) {
         color = dimTo(playerColor(), FLOOR_BRIGHTNESS);
-      } else if (s > 0) {
-        color = dimTo(stationLed(s, facing), STATION_BRIGHTNESS);
       } else {
         uint8_t g = facing ? FACING_GLOW : FLOOR_GLOW;
         color = dimTo(strip.Color(g, g, g), FLOOR_BRIGHTNESS);
@@ -595,40 +514,10 @@ void drawBoard() {
     }
     timers.refresh();
   }
-  if (localFlashOn) strip.setPixelColor(localFlashPixel, strip.Color(localFlashBrightness, 0, 0));
+  if (localFlashOn) strip.setPixelColor(localFlashPixel, strip.Color(FLOOR_BRIGHTNESS, 0, 0));
   timers.pause();   // avoid holding one multiplex slot for the 3 ms NeoPixel transmission
   strip.show();
   boardDirty = false;
-}
-
-// LED strand layout (Adafruit #4917 fairy lights: one LED every ~100 mm of wire).
-// LED 0 sits in the FRONT row (the trash row, nearest the player and the controls).
-// The strand snakes up: front row left -> right, next row right -> left, and so on.
-// Squares are 40 mm apart. When the next lit square is more than one LED spacing
-// away (it has to cross counters), the LEDs in between are spares: they lie unused
-// under the counters, so their numbers are skipped here.
-const int CELL_MM        = 40;
-const int LED_SPACING_MM = 100;   // measure your strand; must be at least 80
-
-void buildLedMap() {
-  int n = 0;
-  int lastR = -1, lastC = -1;
-  for (int k = 0; k < ROWS; k++) {
-    int r = ROWS - 1 - k;                          // front row first
-    for (int j = 0; j < COLS; j++) {
-      int c = (k % 2 == 0) ? j : (COLS - 1 - j);   // snake pattern
-      if (tileAt(r, c) == '#') { ledIndex[r][c] = -1; continue; }
-      if (lastR >= 0) {
-        int dist = (abs(r - lastR) + abs(c - lastC)) * CELL_MM;   // wire path through the squares
-        while (dist > LED_SPACING_MM) { n++; dist -= LED_SPACING_MM; }   // skip spare LEDs
-      }
-      ledIndex[r][c] = n < NUM_LEDS ? n : -1;
-      n++;
-      lastR = r;
-      lastC = c;
-    }
-  }
-  ledCount = n;   // strand positions used, spares included
 }
 
 // ---------- Flashing ----------
@@ -735,13 +624,7 @@ void endGame() {
   printRowF(KITCHEN_LCD, 1, F("Round complete"));
   holdMessage(2500);              // restart is unlocked after the result screen
 
-  if (newHighScore) {
-
-    startFlash(strip.Color(0, 255, 0), 1500);
-  } else {
-
-    startFlash(strip.Color(255, 0, 0), 1500);
-  }
+  startFlash(newHighScore ? strip.Color(0, 255, 0) : strip.Color(255, 0, 0), 1500);
   boardDirty = true;
 }
 
@@ -1050,25 +933,22 @@ void setup() {
   Wire.begin();
   Wire.setWireTimeout(5000, true);  // AVR Wire: a stuck bus cannot freeze the game
   // Order LCD on its own pins (D12/D13), kitchen LCD on the hardware bus (A4/A5).
-  if (orderLcd.begin(16, 2) == 0) screens[screenCount++] = SOFT;
+  if (hd44780* order = beginOrderLcd()) screens[screenCount++] = order;
   if (digitalRead(SDA) == HIGH && digitalRead(SCL) == HIGH && kitchenLcd.begin(16, 2) == 0)
-    screens[screenCount++] = HARD;
+    screens[screenCount++] = &kitchenLcd;
   if (SWAP_LCDS && screenCount == 2) {
-    uint8_t t = screens[0];
+    hd44780* t = screens[0];
     screens[0] = screens[1];
     screens[1] = t;
   }
   memset(desiredRows, ' ', sizeof(desiredRows));
   memset(shownRows, ' ', sizeof(shownRows));  // begin() clears each LCD
-  strip.begin();                // brightness is set per square (see FLOOR/STATION_BRIGHTNESS)
-  buildLedMap();
-
-  if (ledCount > NUM_LEDS) {
-    if (screenCount) {
-      scrPrint(0).print(F("MAP TOO BIG"));
-      scrSetCursor(0, 0, 1);
-      scrPrint(0).print(F("Max 100 LEDs"));
-    }
+  strip.begin();
+  if (!validBoardLayout()) {
+    strip.clear();
+    strip.show();
+    Serial.println(F("Invalid board LED map"));
+    if (screenCount) screens[0]->print(F("CHECK LED MAP"));
     while (true) {}
   }
 
@@ -1100,10 +980,6 @@ void loop() {
     } else {
       updatePrep(now);
       stoveSeconds = stoveSecondsLeft(now);
-      unsigned long slot = now / BLINK_MS;
-      bool anyBlink = prep[0].phase >= P_READY || prep[1].phase >= P_READY;
-      if (anyBlink && slot != lastBlinkSlot) boardDirty = true;
-      lastBlinkSlot = slot;
     }
   } else if (state == READY_SCREEN) {
     roundSeconds = GAME_DURATION / 1000UL;
