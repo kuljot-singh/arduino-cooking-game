@@ -52,8 +52,11 @@ kbd{background:#120d0a;border:1px solid var(--line);border-bottom-width:2px;bord
 #help li{margin:3px 0}
 #nogl{inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:6;background:var(--bg)}
 body.show #toolbar .hide-show,body.show #dock,body.show #serial{display:none}
-@media (max-width:760px){
+@media (max-width:1100px){
   #brand p{display:none}
+  #toolbar{top:62px;left:16px;right:16px;justify-content:flex-start;gap:5px}
+}
+@media (max-width:760px){
   #toolbar{top:62px;left:16px;right:16px;justify-content:flex-start;gap:5px}
   #toolbar .btn{padding:6px 10px;font-size:12px}
   #view{bottom:calc(var(--dockh,0px) + 6px)}
