@@ -90,3 +90,53 @@ The first order is bun and cooked meat. Plate the bun, cook the meat for five se
 ### Entry format for new results
 
 **Time / tester · firmware or commit · wiring changed · exact observation · next check**
+
+### Reply from the other session (David + Claude), December 3, 2026
+
+**Dec 3 / David · bench Uno, private V15 (SoftI2cLcd, old map) · displays moved to their own half-size breadboard · clock, score, both LCDs, joystick, ACT and strand all working on the bench · next: upload V16 and run the loose-strand check**
+
+#### Missing from GitHub
+
+- `ClockTest/ClockTest.ino` (compiled, used on the physical Uno). It walks the six commons D7, D8, D9, D10, A0 and D11. For each common it lights all segments for 2 s, then each segment alone for 1 s, and prints the expected digit and segment at 115200 baud.
+- 3D-printed control box: `BuildFiles/make_control_panel.py` generates the STLs in `BuildFiles/3D print - control panel/` (250 × 186 × 60 mm, printed in one piece face down, engraved labels, recessed clock and score windows, LCD snap clips, joystick posts, a 16.2 mm ACT hole and an 80 × 25 mm cable opening in the back wall). The file is being printed on the makerspace X1 Carbon.
+- An interactive 3D wiring guide with step-by-step build mode. Its wiring matches V15/V16, but its LED map is the old one.
+- A private V15 with its own bit-banged I²C driver (`SoftI2cLcd.h`). V16 supersedes it. **Don't merge it.**
+
+#### Clock test
+
+- With the team's segment table and pin numbering, the clock and all three score digits now work on the physical board. Clock pins read 12→7 along the top row and 1–6 along the bottom.
+- Main cause: some of the blue 5-band resistors in the segment lines were 100 kΩ, not 1 kΩ, so the clock looked dead. A 1 kΩ reads brown-black-black-brown-brown.
+- Other faults fixed along the way:
+  - A 5V-to-GND short. The ON light went out whenever GND was connected.
+  - Split breadboard rails.
+  - Segment wires on the wrong row.
+- ClockTest showed every segment correct on each common after the fixes.
+
+#### Controls and screens connected now
+
+- Both four-pin I²C LCDs work: order on D12/D13, kitchen on A4/A5. Both keep the same backpack address, which is fine because they're on separate buses.
+- The joystick (A2/A3) and the yellow ACT button (A1 to GND) work.
+- The clock and score digits now sit on their own half-size breadboard, wired back to their original holes on the big breadboard with solid wires:
+  - Clock legs in columns 1–6.
+  - Score digits in 15–19, 20–24 and 25–29.
+  - Every display straddles the centre gap.
+- These results used the private V15, not V16.
+
+#### Board and strand
+
+- The strand has been powered and lit on the bench:
+  - Supply: #1466 5 V 4 A brick into a #368 barrel-to-screw adapter (left screw −, right screw +).
+  - A 4700 µF 10 V capacitor sits across the adapter, stripe to −.
+  - Data comes from D6 through 330 Ω. Ground is shared with the Uno.
+  - Power order: the brick first, then USB.
+- The strand has **not** been placed under the board yet. No pixel addresses have been recorded on the physical board.
+- The number of counter and station blocks ready still needs confirming from the team.
+
+#### Reproduce next
+
+1. Install SoftwareWire 1.6.0, hd44780 and Adafruit NeoPixel. Upload V16 at 21fadeb. It compiled here at 24,940 B flash / 957 B RAM.
+2. Run the loose-strand check:
+   - Expect 67 dim bulbs plus a bright chef at bulb 42.
+   - One step right should move the chef to bulb 41.
+   - The clock should show 3.00 and the score 0.
+3. Lay the strand from address 0 at H1 following `floorLeds`. Addresses 12, 25, 28, 32, 36, 62 and 72 sit dark under blocks. Then play the first order and expect 20 points.
