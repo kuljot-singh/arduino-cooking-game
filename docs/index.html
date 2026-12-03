@@ -38,7 +38,7 @@ body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-syste
 #dock .head{display:flex;justify-content:space-between;align-items:center;margin:0 2px 6px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
 #dock .head button{background:none;border:0;color:var(--muted);font:inherit;cursor:pointer;padding:2px 4px}
 #panel{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
-#dock.min #panel,#dock.min .hint{display:none}
+#dock.min #panel,#dock.min .hint,#dock.min #guide{display:none}
 .hint{margin:6px 2px 0;font-size:12px;color:var(--muted)}
 kbd{background:#120d0a;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;font:11px ui-monospace,Consolas,monospace;color:var(--ink)}
 #serial{left:16px;bottom:16px;max-width:calc(100vw - 430px);font:12px/1.35 ui-monospace,Consolas,monospace;color:#9fe3a2;background:rgba(8,6,5,.75);
@@ -953,6 +953,46 @@ function serialLine(seconds){
   if(line!==lastSerial){ serialEl.textContent=line; lastSerial=line; }
 }
 
+/* ======================= "First burger" guide (help text only; never changes the game) ======================= */
+const GUIDE_STEPS = [
+  {t:"Grab a <b>bun</b> (C4) and put it on the <b>plate</b> (G4).",            done:()=>S.plate[IT_BUN][READY]>0},
+  {t:"Grab <b>meat</b> (A11) and put it on the <b>stove</b> (E10).",          done:()=>prepOf(ST_COOK).phase!==P_EMPTY},
+  {t:"When the kitchen screen says <b>Ready</b>, pick the meat up before it burns.", done:()=>S.held===IT_MEAT && S.heldState===READY},
+  {t:"Put the cooked meat on the <b>plate</b>.",                              done:()=>S.plate[IT_MEAT][READY]>0},
+  {t:"Face the <b>bell</b> (I3) and press <b>Space / the yellow SERVE button</b> for <b>+20</b>.", done:()=>S.ordersDone>=1}
+];
+let guideEl=null, guideTicks=[], guideRound=null, guideHTML="";
+function initGuide(parent,before){
+  const st=document.createElement("style");
+  st.textContent=`#guide{margin:0 0 8px;padding:8px 10px;border:1px solid rgba(242,182,50,.35);border-radius:10px;background:rgba(242,182,50,.07);font-size:13px;line-height:1.35}
+#guide .gh{display:flex;justify-content:space-between;align-items:center;font-weight:800;color:#f2b632;letter-spacing:.04em}
+#guide .gh button{background:none;border:0;color:#c9b89c;cursor:pointer;font:inherit;font-weight:600;padding:0 2px}
+#guide ol{margin:6px 0 0;padding-left:20px}#guide li{margin:2px 0;color:#c9b89c}
+#guide li.now{color:#f6ecd9}#guide li.ok{color:#7fd38a;text-decoration:line-through;text-decoration-color:rgba(127,211,138,.5)}
+#guide .gm{margin-top:5px;color:#f6ecd9}#guide.closed ol,#guide.closed .gm{display:none}`;
+  document.head.appendChild(st);
+  guideEl=document.createElement("div"); guideEl.id="guide";
+  guideEl.innerHTML=`<div class="gh"><span>🍔 First burger (20 points)</span><button type="button">hide</button></div><ol></ol><div class="gm"></div>`;
+  parent.insertBefore(guideEl,before||null);
+  const btn=guideEl.querySelector("button");
+  let closed=window.innerWidth<760; try{ const v=localStorage.getItem("cooked-guide"); if(v) closed=v==="closed"; }catch(e){}
+  const apply=()=>{ guideEl.classList.toggle("closed",closed); btn.textContent=closed?"show":"hide"; };
+  btn.addEventListener("click",()=>{ closed=!closed; try{ localStorage.setItem("cooked-guide",closed?"closed":"open"); }catch(e){} apply(); if(typeof dockHeight==="function") dockHeight(); });
+  apply();
+}
+function updateGuide(){
+  if(!guideEl) return;
+  if(S.state===PLAYING && guideRound!==S.gameEndTime){ guideRound=S.gameEndTime; guideTicks=GUIDE_STEPS.map(()=>false); }
+  if(S.state===PLAYING) GUIDE_STEPS.forEach((s,i)=>{ if(!guideTicks[i] && s.done()) guideTicks[i]=true; });
+  const now = S.state===PLAYING ? guideTicks.indexOf(false) : -1;
+  let msg = S.state===READY_SCREEN ? "Press <b>Space / the yellow SERVE button</b> to start the round."
+          : S.state===OVER ? "Round over. Press Space / SERVE to play again."
+          : now<0 ? "Served! Next orders add cheese, then lettuce (chop it 5×), then more toppings." : "";
+  const html = GUIDE_STEPS.map((s,i)=>`<li class="${S.state===PLAYING&&guideTicks[i]?"ok":i===now?"now":""}">${s.t}</li>`).join("")+"|"+msg;
+  if(html===guideHTML) return; guideHTML=html;
+  const [li,m]=html.split("|");
+  guideEl.querySelector("ol").innerHTML=li; guideEl.querySelector(".gm").innerHTML=m;
+}
 /* ======================= Main loop (mirrors loop()) ======================= */
 const lcdShown=[["",""],["",""]];
 let panelChanged=true;
@@ -979,6 +1019,7 @@ function frame(now){
     setDigit(i<3?clockDigits[i]:scoreDigits[i-3],d[0],d[1]); });
   if(S.messageActive && gameMillis()-S.messageUntil>=0) S.messageActive=false;
   updateDisplay(stoveSeconds);
+  updateGuide();
   updateFlashes();
   renderLcd(lcdOrder,ORDER_LCD); renderLcd(lcdKitchen,KITCHEN_LCD);
   if(panelChanged){ panelChanged=false; refreshPanelTexture(); }
@@ -987,6 +1028,7 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 S=freshState();
+initGuide(document.getElementById("dock"),document.getElementById("panel"));
 try { init3D(); goView("hero",true); }
 catch(err){ console.error(err); three=null; document.getElementById("nogl").style.display="flex"; }
 dockHeight();
