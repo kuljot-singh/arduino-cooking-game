@@ -2,6 +2,10 @@
 
 December 2, 2026
 
+## V16 Two Bridges
+
+The team selected Two Bridges for the loose-strand test. V16 uses the existing V15 wiring. The simulated welcome screen lit 68 of 100 bulbs, with the chef at bulb 42, and a one-step move right took the chef to bulb 41. The physical strand test is pending. [V16 sketch and bench check](README.md#v16-two-bridges)
+
 ## V15 handoff
 
 The [V15 sketch and wiring](README.md#v15-for-the-arduino-uno) use an independent bus for each four-pin LCD. Order SDA/SCL go to D12/D13 and kitchen SDA/SCL go to A4/A5. Both backpacks can keep the same address. The team subsequently reported that the clock and ACT button work and the score shows zero with a dim top segment. The physical V15 display test and final board layout are still open.

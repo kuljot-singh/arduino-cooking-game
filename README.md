@@ -1,5 +1,13 @@
 # Arduino cooking game
 
+## V16 Two Bridges
+
+Open the [V16 sketch](OvercookedSketch_V16/OvercookedSketch_V16.ino) in Arduino IDE and upload it to the Uno. V16 uses the V15 pin assignments and libraries. For a loose-strand test, use the [existing strand power and data instructions](TONIGHT-BUILD.md#4-connect-the-illuminated-board). The strand can lie on the table.
+
+At the welcome screen, leave ACT released. The clock shows **3.00** and the score **0**. Of the 100 bulbs, **67 glow dim white and one shines bright white**. The bright one is the chef at G7, the 42nd bulb counting from the address-0 end. The seven bulbs routed under counters or stations and the last 25 bulbs stay dark. The welcome pattern refreshes once a second.
+
+Press ACT and nudge the joystick one step right. The bright white chef moves from bulb **42 to 41** (G7 to G8). To identify the running sketch over USB, send **M** in Serial Monitor at **115200 baud** and look for `V16 Two Bridges` and the kitchen map.
+
 ## V15 for the Arduino Uno
 
 Open the [V15 sketch](OvercookedSketch_V15/OvercookedSketch_V15.ino) with all four companion files in the same folder. In Arduino IDE, install **Arduino AVR Boards** from Boards Manager. From Library Manager, install **Adafruit NeoPixel**, **hd44780 by Bill Perry**, and **SoftwareWire by Testato and Koepel** (tested with 1.6.0). Select **Arduino Uno**.
