@@ -8,8 +8,8 @@
 #include "OrderLcd.h"
 #include "BoardLayout.h"
 
-// V16 plays Two Bridges. The LEDs follow the planner's route from H1.
-// The ready screen lights the floor and highlights the chef at G7 (address 41).
+// V16 plays North & South Deli edit (2). The strand starts at I6.
+// The ready screen lights the floor and highlights the chef at E6 (address 44).
 // The controls, displays and strand use the V15 pins.
 //   ORDER LCD   (backpack SDA -> D12, SCL -> D13) shows the order, what the
 //               plate still needs and messages.
@@ -844,7 +844,7 @@ void handleInteract() {
 // Q silences the view. All interactions still come from the stick and ACT.
 void serviceUsbMap(unsigned int seconds) {
   static const char legend[][49] PROGMEM = {
-    "V16 Two Bridges. M or ? = map, Q = quiet.",
+    "V16 North & South Deli edit (2). M/? map, Q off.",
     "Row 0 = back. Column 0 = left. ^v<> = chef.",
     "# counter, . floor, B bun, M meat, T tomato",
     "L lettuce, H cheese, C chop, K stove",

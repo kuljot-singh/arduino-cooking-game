@@ -1,12 +1,12 @@
 # Arduino cooking game
 
-## V16 Two Bridges
+## V16 North & South Deli edit (2)
 
 Open the [V16 sketch](OvercookedSketch_V16/OvercookedSketch_V16.ino) in Arduino IDE and upload it to the Uno. V16 uses the V15 pin assignments and libraries. For a loose-strand test, use the [existing strand power and data instructions](TONIGHT-BUILD.md#4-connect-the-illuminated-board). The strand can lie on the table.
 
-At the welcome screen, leave ACT released. The clock shows **3.00** and the score **0**. Of the 100 bulbs, **67 glow dim white and one shines bright white**. The bright one is the chef at G7, the 42nd bulb counting from the address-0 end. The seven bulbs routed under counters or stations and the last 25 bulbs stay dark. The welcome pattern refreshes once a second.
+Thread the strand from **I6 (LED 0)** to **B12 (LED 87)**. At the welcome screen the clock shows **3.00**, the score shows **0**, and the chef at **E6 (LED 44)** is bright white. The other 81 floor bulbs glow dim white. Covered LEDs **4, 15, 26, 40, 43 and 80** and spare LEDs **88–99** stay dark.
 
-Press ACT and nudge the joystick one step right. The bright white chef moves from bulb **42 to 41** (G7 to G8). To identify the running sketch over USB, send **M** in Serial Monitor at **115200 baud** and look for `V16 Two Bridges` and the kitchen map.
+Controls follow the player-facing board. Press ACT to start. From **LED 16 (D1)**, push right to reach **LED 23 (D2)**. With a raw tomato or lettuce at **LED 82 (G12)**, push left to face the chopping board at **G11**, then press ACT to use it. To identify the running sketch over USB, send **M** in Serial Monitor at **115200 baud** and look for `V16 North & South Deli edit (2)`.
 
 ## V15 for the Arduino Uno
 
