@@ -1,0 +1,17 @@
+COOKED CONTROL BOX - BOTTOM TRAY
+================================
+Fits the team's printed box (release control-box-v16-wire22: 250 x 186 x 60 mm, 2 mm walls).
+
+What it is: a 3 mm flat plate the same outline as the box, with a 6 mm lip that sits 0.4 mm inside the
+box walls. The box drops over the lip and rests on the plate's rim, so it can't slide off.
+The lip is open for 84 mm along one long edge: line that edge up with the box's back cable opening
+so USB, the 5 V brick lead and the strand cable lie flat.
+
+Print: Bambu X1 Carbon (250 x 186 needs the big bed), PLA, 0.20 mm, 3 walls, 15% infill,
+lip facing UP, no supports, brim optional (helps a big flat plate stay flat).
+
+Mount the Uno and breadboards on the tray with double-sided foam tape or Velcro. Check that nothing
+sits in the 2.4 mm strip just inside the lip, and that the display-board posts clear the Uno.
+
+Optional: 4 small rubber feet under the corners.
+Re-generate after changing a number: python BuildFiles\make_control_box_base.py
