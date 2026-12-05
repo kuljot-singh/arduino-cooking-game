@@ -10,11 +10,11 @@ The final control box has two open display windows and 24 mm of space above the 
 
 ## V16 North & South Deli edit (2)
 
-V16 uses the edited North & South Deli map for the assembled board and the existing V15 pin assignments. The earlier loose-strand test used Two Bridges. [V16 sketch and bench check](README.md#v16-north--south-deli-edit-2)
+V16 uses the edited North & South Deli map for the assembled board and the existing V15 pin assignments. The earlier loose-strand test used Two Bridges. [V16 sketch and bench check](BUILD-GUIDE.md#v16-north--south-deli-edit-2)
 
 ## V15 handoff
 
-The [V15 sketch and wiring](README.md#v15-for-the-arduino-uno) use an independent bus for each four-pin LCD. Order SDA/SCL go to D12/D13 and kitchen SDA/SCL go to A4/A5. Both backpacks can keep the same address. The team subsequently reported that the clock and ACT button work and the score shows zero with a dim top segment. The physical V15 display test and final board layout are still open.
+The [V15 sketch and wiring](BUILD-GUIDE.md#v15-for-the-arduino-uno) use an independent bus for each four-pin LCD. Order SDA/SCL go to D12/D13 and kitchen SDA/SCL go to A4/A5. Both backpacks can keep the same address. The team subsequently reported that the clock and ACT button work and the score shows zero with a dim top segment. The physical V15 display test and final board layout are still open.
 
 The Uno build uses 24,798 bytes of flash and 953 bytes of static RAM. Software tests covered matching LCD addresses, either screen alone, and losing a screen during play. On the reference board and all five proposed layouts, simulated rounds served six orders and ended at 180 seconds.
 

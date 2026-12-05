@@ -1,54 +1,39 @@
-# Arduino cooking game
+# COOKED
 
-## V16 North & South Deli edit (2)
+A tabletop cooking arcade built on an Arduino Uno. The chef is a single bright pixel in a 100-LED kitchen. Move with the joystick, face a station and press Serve to pick up an ingredient, chop produce or serve a burger. The stove keeps cooking while you walk. You have three minutes to fill as many orders as you can.
 
-Open the [V16 sketch](OvercookedSketch_V16/OvercookedSketch_V16.ino) in Arduino IDE and upload it to the Uno. V16 uses the V15 pin assignments and libraries. For a loose-strand test, use the [existing strand power and data instructions](TONIGHT-BUILD.md#4-connect-the-illuminated-board). The strand can lie on the table.
+**[Play the 3D simulator](https://kuljot-singh.github.io/arduino-cooking-game/)** · [Play the flat version](https://kuljot-singh.github.io/arduino-cooking-game/flat.html) · [Explore the Uno firmware](OvercookedSketch_V16) · [See the control-box CAD](hardware/control-box)
 
-Thread the strand from **I6 (LED 0)** to **B12 (LED 87)**. At the welcome screen the clock shows **3.00**, the score shows **0**, and the chef at **E6 (LED 44)** is bright white. The other 81 floor bulbs glow dim white. Covered LEDs **4, 15, 26, 40, 43 and 80** and spare LEDs **88–99** stay dark.
+[![Playable 3D model of the LED kitchen and its diner-style control panel](media/cooked-simulator.png)](https://kuljot-singh.github.io/arduino-cooking-game/)
 
-Controls follow the player-facing board. Press ACT to start. From **LED 16 (D1)**, push right to reach **LED 23 (D2)**. With a raw tomato or lettuce at **LED 82 (G12)**, push left to face the chopping board at **G11**, then press ACT to use it. To identify the running sketch over USB, send **M** in Serial Monitor at **115200 baud** and look for `V16 North & South Deli edit (2)`.
+In the browser, press **Space** to start, move with **WASD or the arrow keys**, and press **Space** to interact. For your first 20 points, put a patty on the stove, plate a bun while it cooks, then retrieve the patty, plate it and ring the bell. Select **Show LED strand** to see how the physical wire runs beneath the kitchen.
 
-## V15 for the Arduino Uno
+## Inside the cabinet
 
-Open the [V15 sketch](OvercookedSketch_V15/OvercookedSketch_V15.ino) with all four companion files in the same folder. In Arduino IDE, install **Arduino AVR Boards** from Boards Manager. From Library Manager, install **Adafruit NeoPixel**, **hd44780 by Bill Perry**, and **SoftwareWire by Testato and Koepel** (tested with 1.6.0). Select **Arduino Uno**.
+| Constraint | Implementation |
+| --- | --- |
+| One continuous strand under a two-dimensional board | A flash-resident map translates a 9 × 13 grid into physical addresses. Each of the 82 walkable tiles has a unique LED. Six covered crossings connect the route and the last 12 pixels stay dark. [Board map](OvercookedSketch_V16/BoardLayout.h) |
+| A countdown that must keep running during LED updates | Transmitting 100 NeoPixels masks interrupts for about 3 ms. The game samples the Uno’s free-running Timer1 counter so those intervals still count toward the 180-second shift. [Game clock](OvercookedSketch_V16/OvercookedSketch_V16.ino) |
+| Two LCD backpacks with the same address | The order ticket and kitchen status each use a 16 × 2 screen on a separate I²C bus. With one screen available, the two pages alternate every two seconds. [Display wiring](BUILD-GUIDE.md#v15-for-the-arduino-uno) |
+| Six active numeric digits and one shift register | One 74HC595 selects segment patterns for the three clock digits and three score digits. Eight scheduled 1 ms segment slots form a nominal 8 ms scan. [Display driver](OvercookedSketch_V16/TimerDisplays.h) |
+| A control panel that fits an already-wired harness | A 250 × 186 × 60 mm parametric case mounts the populated breadboard as one assembly. The lid allows 24 mm above the board for a measured 22 mm wire loop. [CAD, drawings and print files](hardware/control-box) |
 
-| Four-pin 5 V LCD | SDA | SCL | Default page |
-|---|---|---|---|
-| Order | D12 | D13 | Current order and plate |
-| Kitchen | A4 | A5 | Chef's hands, stove and chopping board |
+## Verification
 
-Connect both LCDs' VCC to 5V and GND to GND. Each has its own data and clock wires, so both backpacks can use the same address. With one detected LCD, it alternates pages every two seconds during normal play. With both absent, the button, clock, score and game still run. Set `SWAP_LCDS` to `true` to exchange the pages between two screens.
+The V16 Uno build uses **24,944 of 32,256 bytes of program flash** and **957 of 2,048 bytes of static SRAM**. The firmware was uploaded to an ATmega328P Uno, verified by flash readback and identified over USB serial.
 
-After upload, the timer should show **3.00** and the score **0**. Press ACT to start. One second later, look for **2.59**. The first order is bun and cooked meat, worth **20** points.
+Host simulation checked **328 directional inputs** across the final board, including moves into walls, and confirmed that all 18 covered or spare pixels stayed dark. Three scripted six-order rounds exercised the topping combinations, scoring and round timeout. [Engineering results and test conditions](ENGINEERING.md)
 
-The [board layout](OvercookedSketch_V15/BoardLayout.h) uses the provisional 9 × 13 map. LED 0 enters under the edge counter at A2 and stays dark. Addresses 1–67 follow the walkable tiles. The other 32 LEDs stay off. When the team picks a final layout, copy its grid, start coordinates and firmware LED map from the planner export and assemble the strand in the exported order.
+## Build and play on hardware
 
-## Earlier V13 build
+1. Install Arduino AVR Boards and select **Arduino Uno**. The verified build used AVR core **1.8.8**, Adafruit NeoPixel **1.15.6**, hd44780 **1.3.2** and SoftwareWire **1.6.0**.
+2. Open [OvercookedSketch_V16.ino](OvercookedSketch_V16/OvercookedSketch_V16.ino) with its companion files in the same folder. Follow the [V16 board check](BUILD-GUIDE.md#v16-north--south-deli-edit-2) and [strand power and data guide](TONIGHT-BUILD.md#4-connect-the-illuminated-board).
+3. Upload with the joystick centered and ACT released. Open Serial Monitor at **115200 baud** and send **M**. Look for `V16 North & South Deli edit (2)`. At the welcome screen, the chef starts at E6, the clock reads 3.00 and the score reads 0.
 
-V13 runs a three-minute cooking game on an ELEGOO Uno R3. The **parallel LCD** shows the order and plate. The **I²C LCD** shows the chef's hands, stove and chopping progress. A four-digit 5461AS shows the clock as `3.00`, `2.59` … `0.00`, and three 5161AS displays show points. If the kitchen LCD is unavailable, the parallel LCD alternates between the two pages.
+## Project history
 
-The [V13 assembly notes](BUILD-STATUS.md) record the earlier parallel-LCD wiring and the first clock connections. The [team handoff](TEAM-HANDOFF.md) lists later bench results.
+The default branch and both browser views use **V16, North & South Deli**. [V17](https://github.com/kuljot-singh/arduino-cooking-game/tree/codex/v17-cooked-gameover) adds the scrolling game-over display. The public [V18 Last Call branch](https://github.com/kuljot-singh/arduino-cooking-game/tree/codex/v18-last-call) adds an end-of-round scoring window. A later V18 build ran on the physical Uno for the expo.
 
-### Build and upload V13
+Earlier versions, wiring differences and the complete first-order playtest are in the [versioned build guide](BUILD-GUIDE.md). The [team bench log](TEAM-HANDOFF.md) records bring-up observations, including how the team diagnosed split power rails and corrected the segment wiring.
 
-1. **Start with the [V13 build guide](TONIGHT-BUILD.md).** Each stage gives the exact connections and what you should see before moving on. Set out eight 1 kΩ, thirteen 220 Ω, and one 330 Ω resistor. A jumper to ground sets the contrast on the parallel order LCD. The kitchen LCD needs only four wires.
-2. Install **Arduino AVR Boards**, **Adafruit NeoPixel**, **LiquidCrystal**, and **hd44780 by Bill Perry** in Arduino IDE. Open the [V13 sketch](OvercookedSketch_V13/OvercookedSketch_V13.ino) from its folder, select **Arduino Uno** and its USB port, then upload. Center the joystick and release ACT while the Uno starts up.
-3. For a complete USB-powered playtest, leave the strand disconnected. Open Serial Monitor at **115200 baud** and send **M** to see the kitchen map. Move with the joystick and use ACT at the stations. Use the [physical board map](BOARD-ASSEMBLY.md) when you're ready to lay out the strand.
-
-The [makerspace upgrade tracker](https://github.com/kuljot-singh/arduino-cooking-game/issues/1) lists parts to look for, including the recommended capacitor for the full strand's wall supply. The [individual segment tests](DisplayTests) have separate bench wiring for identifying the raw displays.
-
-## V14 with two four-pin LCDs
-
-Open the [V14 sketch](OvercookedSketch_V14/OvercookedSketch_V14.ino) in Arduino IDE for a build with two 5 V, 16×2 I²C LCDs. Both connect to the same 5 V and ground rails, with SDA on A4 and SCL on A5. Disconnect the parallel LCD wiring and keep the clock and score wiring as shown in the V13 guide.
-
-The two LCDs need different I²C addresses. Use the library's `I2CexpDiag` example to check them. The lower address shows the order by default. Set `SWAP_LCDS` to `true` if the screens are physically reversed.
-
-## Check a complete order
-
-- At startup the timer should read `3.00` and the score should read `0`. Press ACT to start. The first order is bun and cooked meat, shown as `BM`.
-- Face the bun crate and press ACT. Face the plating station and press ACT again. Get raw meat and put it on the stove. While you walk, LCD 2 should change from `Cook 5s` to `Ready 5s` after five seconds. Retrieve the meat before ten seconds total and add it to the plate.
-- Face the bell and press ACT. Look for a green flash, a new order, and `20` on the score digits. The score panel has three positions and shows up to 999. Game scoring and the final LCD score retain the full value.
-- Deposit lettuce or tomato at the chopping board, press ACT five times, then press once more to pick it up. Walk away after two presses and come back to verify the count persists. Holding ACT counts as one press.
-- Time one full round while moving and interacting. The clock should stop at `0.00` after 180 seconds; the final points should stay visible. A new high score is saved at round end. Power-cycle and check the best score on the LCD.
-
-The grid and station positions are provisional until checked on the assembled board. The [V12 wiring](DISPLAY-WIRING.md) is for the older two-parallel-LCD harness. The [V11 sketch](OvercookedSketch_V11/OvercookedSketch_V11.ino) is the earlier single-screen build.
+Built by [Kuljot Singh](https://github.com/kuljot-singh) and [davidadg08-lab](https://github.com/davidadg08-lab) with contributions documented in the [project history](https://github.com/kuljot-singh/arduino-cooking-game/commits/main/).
