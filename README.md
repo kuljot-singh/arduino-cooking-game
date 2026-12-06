@@ -1,18 +1,18 @@
 # COOKED
 
-A tabletop cooking arcade built on an Arduino Uno. The chef is a single bright pixel in a 100-LED kitchen. Move with the joystick, face a station and press Serve to pick up an ingredient, chop produce or serve a burger. The stove keeps cooking while you walk. You have three minutes to fill as many orders as you can.
+A tabletop cooking arcade built on an Arduino Uno. The chef is a single bright pixel in an 88-LED kitchen. Move with the joystick, face a station and press Serve to pick up an ingredient, chop produce or serve a burger. The stove keeps cooking while you walk. You have three minutes to fill as many orders as you can.
 
 **[Play the 3D simulator](https://kuljot-singh.github.io/arduino-cooking-game/)** · [Play the flat version](https://kuljot-singh.github.io/arduino-cooking-game/flat.html) · [Explore the Uno firmware](OvercookedSketch_V16) · [See the control-box CAD](hardware/control-box)
 
 [![Playable 3D model of the LED kitchen and its diner-style control panel](media/cooked-simulator.png)](https://kuljot-singh.github.io/arduino-cooking-game/)
 
-In the browser, press **Space** to start, move with **WASD or the arrow keys**, and press **Space** to interact. For your first 20 points, put a patty on the stove, plate a bun while it cooks, then retrieve the patty, plate it and ring the bell. Select **Show LED strand** to see how the physical wire runs beneath the kitchen.
+In the browser, move or press **Space** to wake the kitchen, then press **Space** again at “Ready?” to start the count-in. Move with **WASD or the arrow keys** and press **Space** to interact. Cook a patty for four seconds, plate a bun, add the cooked patty and ring the bell. That first burger earns 20 base points plus a speed bonus of up to 10. Select **Show LED strand** to see how the wire runs under the kitchen.
 
 ## Inside the cabinet
 
 | Constraint | Implementation |
 | --- | --- |
-| One continuous strand under a two-dimensional board | A flash-resident map translates a 9 × 13 grid into physical addresses. Each of the 82 walkable tiles has a unique LED. Six covered crossings connect the route and the last 12 pixels stay dark. [Board map](OvercookedSketch_V16/BoardLayout.h) |
+| One continuous strand under a two-dimensional board | A flash-resident map translates a 9 × 13 grid into physical addresses. Each of the 82 walkable tiles has its own LED. Six more bulbs connect the route under blocks and stay dark. The team cut the final 12 bulbs from the original 100-pixel strand. [Board map](OvercookedSketch_V16/BoardLayout.h) |
 | A countdown that must keep running during LED updates | Transmitting 100 NeoPixels masks interrupts for about 3 ms. The game samples the Uno’s free-running Timer1 counter so those intervals still count toward the 180-second shift. [Game clock](OvercookedSketch_V16/OvercookedSketch_V16.ino) |
 | Two LCD backpacks with the same address | The order ticket and kitchen status each use a 16 × 2 screen on a separate I²C bus. With one screen available, the two pages alternate every two seconds. [Display wiring](BUILD-GUIDE.md#v15-for-the-arduino-uno) |
 | Six active numeric digits and one shift register | One 74HC595 selects segment patterns for the three clock digits and three score digits. Eight scheduled 1 ms segment slots form a nominal 8 ms scan. [Display driver](OvercookedSketch_V16/TimerDisplays.h) |
@@ -32,7 +32,7 @@ Host simulation checked **328 directional inputs** across the final board, inclu
 
 ## Project history
 
-The default branch and both browser views use **V16, North & South Deli**. [V17](https://github.com/kuljot-singh/arduino-cooking-game/tree/codex/v17-cooked-gameover) adds the scrolling game-over display. The public [V18 Last Call branch](https://github.com/kuljot-singh/arduino-cooking-game/tree/codex/v18-last-call) adds an end-of-round scoring window. A later V18 build ran on the physical Uno for the expo.
+The hardware sketch on the default branch is **V16, North & South Deli**. [V17](https://github.com/kuljot-singh/arduino-cooking-game/tree/codex/v17-cooked-gameover) adds the scrolling game-over display. The [V18 Last Call branch](https://github.com/kuljot-singh/arduino-cooking-game/tree/codex/v18-last-call) introduces an end-of-round scoring window. Both browser views reproduce the later **classic V18 expo build** (`6047fd1`) that ran on the physical Uno.
 
 Earlier versions, wiring differences and the complete first-order playtest are in the [versioned build guide](BUILD-GUIDE.md). The [team bench log](TEAM-HANDOFF.md) records bring-up observations, including how the team diagnosed split power rails and corrected the segment wiring.
 
