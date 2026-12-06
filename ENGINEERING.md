@@ -1,13 +1,13 @@
 # COOKED engineering results
 
-The reference build is [V16 North & South Deli](https://github.com/kuljot-singh/arduino-cooking-game/tree/0242f6020ce37cd2659e9ac3450d917592c86156/OvercookedSketch_V16). The team demonstrated COOKED at an expo attended by 300+ people. Attendance describes the event as a whole.
+The hardware measurements and host gameplay checks below cover [V16 North & South Deli](https://github.com/kuljot-singh/arduino-cooking-game/tree/0242f6020ce37cd2659e9ac3450d917592c86156/OvercookedSketch_V16). The team demonstrated the later classic V18 build at the Columbia Engineering Symposium, which drew 300+ attendees across the event.
 
 ## Final board and firmware
 
 | Measurement | Result | How it was established |
 | --- | ---: | --- |
 | Board occupancy | 117 cells | 82 connected floor tiles, 25 plain counters and 10 station tiles in the [9 × 13 map](OvercookedSketch_V16/BoardLayout.h). All 10 stations have adjacent floor access. |
-| Strand utilization | 88 of 100 addresses routed | 82 visible pixels plus 6 dark crossings. Addresses 88–99 form the spare tail. |
+| Strand utilization | 88 of 100 addresses routed | The physical kitchen has 88 installed LEDs, with 82 visible floor pixels and 6 dark crossings. The trimmed tail (addresses 88–99) remains in the firmware’s 100-address frame. |
 | Program flash | 24,944 / 32,256 B | Compiled for Arduino Uno with the toolchain and library versions in the [build instructions](README.md#build-and-play-on-hardware). |
 | Static SRAM | 957 / 2,048 B | The linker leaves 1,091 B for runtime allocations and stack combined. The RGB pixel buffer alone requires 300 B at runtime. |
 | Input filtering | 40 ms directional settle, 25 ms ACT debounce | V16 firmware settings. Holding the joystick repeats a step every 150 ms. |
@@ -30,6 +30,6 @@ These times describe scripted play in the host model. The [earlier bench log](TE
 
 ## Browser and expo builds
 
-Both browser views use the classic V18 expo rules and its North & South Deli board. At 2,357 points during scripted play the simulator matched the compiled sketch's gameplay state, four LCD rows and all 100 RGB addresses. A separate [LED regression test](tests/expo-led-patterns.cjs) checks 28,260 frames against recorded outputs from the sketch, covering the idle wave, countdown, cooking, chopping, scoring, Last Call and the repeating game-over scroll. Run it with `node tests/expo-led-patterns.cjs`. Keyboard and touch checks exercised the [3D simulator](https://kuljot-singh.github.io/arduino-cooking-game/) and [flat board](https://kuljot-singh.github.io/arduino-cooking-game/flat.html).
+Both browser views use the classic V18 expo rules and its North & South Deli board. The simulator matched the compiled classic V18 sketch across 2,357 snapshots taken during scripted play. Each comparison covered gameplay state, four LCD rows and all 100 RGB address fields. A separate [LED regression test](tests/expo-led-patterns.cjs) checks 28,260 frames of 100 RGB address fields each against recorded outputs from the sketch, covering the idle wave, countdown, cooking, chopping, scoring, Last Call and the repeating game-over scroll. Run it with `node tests/expo-led-patterns.cjs`. Keyboard and touch checks exercised the [3D simulator](https://kuljot-singh.github.io/arduino-cooking-game/) and [flat board](https://kuljot-singh.github.io/arduino-cooking-game/flat.html).
 
-The [public V18 branch](https://github.com/kuljot-singh/arduino-cooking-game/tree/codex/v18-last-call) records the first Last Call build. The subsequent **expo build** added an idle demo, countdown, speed bonus and joystick tuning. Its compiled image used **28,534 B of flash and 994 B of static SRAM**. The flash upload was verified on the physical Uno. The later tuning was developed on a local branch.
+The [public V18 branch](https://github.com/kuljot-singh/arduino-cooking-game/tree/codex/v18-last-call) records the first Last Call build. The subsequent **expo build** added an idle demo, countdown, speed bonus and joystick tuning. Its compiled image used **28,534 B of flash and 994 B of static SRAM** out of the Uno’s 2,048 B SRAM capacity. The static figure is measured at link time, before heap allocations and stack usage. Flash readback verified the expo image on the physical Uno. The classic V18 expo firmware remains unpublished.
