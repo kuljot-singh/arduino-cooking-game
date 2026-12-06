@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>COOKED Kitchen Simulator</title>
-<meta name="description" content="A playable 3D model of COOKED, an Arduino LED kitchen game: the V16 North & South Deli edit (2) board and the diner control box.">
+<meta name="description" content="A playable 3D model of COOKED, an Arduino LED kitchen game: the V18 expo North & South Deli edit (2) board and the diner control box.">
 <script src="lib/three.min.js"></script>
 <script src="lib/OrbitControls.js"></script>
 <script src="lib/CopyShader.js"></script>
@@ -52,6 +52,9 @@ kbd{background:#120d0a;border:1px solid var(--line);border-bottom-width:2px;bord
 #help li{margin:3px 0}
 #nogl{inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:6;background:var(--bg)}
 body.show #toolbar .hide-show,body.show #dock,body.show #serial{display:none}
+@media (min-width:761px){
+  body:not(.show):has(#dock:not(.min)) #view{right:412px}
+}
 @media (max-width:1100px){
   #brand p{display:none}
   #toolbar{top:62px;left:16px;right:16px;justify-content:flex-start;gap:5px}
@@ -71,7 +74,7 @@ body.show #toolbar .hide-show,body.show #dock,body.show #serial{display:none}
 
 <div id="brand" class="ui">
   <h1>COOKED</h1>
-  <p>A playable 3D model of our Arduino LED kitchen: the V16 “North & South Deli edit (2)” board and the diner control box. Same rules as the real game.</p>
+  <p>A playable 3D model of our Arduino LED kitchen: the V18 expo “North & South Deli edit (2)” board and the diner control box. Same rules as the real game.</p>
 </div>
 
 <div id="toolbar" class="ui">
@@ -99,25 +102,26 @@ body.show #toolbar .hide-show,body.show #dock,body.show #serial{display:none}
     <h2>How to play</h2>
     <h3>The round</h3>
     <ul>
-      <li>Press ACT (Space) to start. You get 3 minutes: the SHIFT clock counts down 3.00 → 0.00.</li>
+      <li>Move or press SERVE (Space) to wake the board. Press SERVE again for 3, 2, 1, COOK! Then the three-minute SHIFT begins.</li>
       <li>The chef is the bright light. Pushing the stick turns the chef and steps onto floor. The square in front glows a bit brighter.</li>
       <li>Face a station and press ACT to use it. A plate that matches the order + the bell = points (TIPS), then the next order.</li>
-      <li>Orders: 1 = bun + meat, 2 = + cheese, 3 = + lettuce, 4–5 = two random toppings, 6 and up = everything.</li>
+      <li>Every order needs a bun and cooked meat. Serve one plain, then one each with cheese, lettuce and tomato. From order five on, each burger needs two of those toppings.</li>
     </ul>
     <h3>First burger on this board</h3>
     <p>Start at E6. The first order uses meat at C5, stove at C11, bun at B3, plate at E11 and bell at E7.</p>
     <h3>Stations</h3>
     <ul>
       <li>Bun, meat, tomato, lettuce, cheese: grab one (hands must be empty).</li>
-      <li>Stove: drop raw meat, 5 s to cook, then 5 s to take it before it burns.</li>
-      <li>Chopping board: drop raw tomato or lettuce, press ACT 5 times with empty hands, once more to pick it up.</li>
-      <li>Plate: put food on it. Raw, burnt or extra items = PLATE ERROR. Bell: serve. Trash: throw away what you hold, or clear the plate with empty hands.</li>
-      <li>Points: bun 5, meat 15, tomato 10, lettuce 10, cheese 5.</li>
+      <li>Stove: drop raw meat, 4 s to cook, then 6 s to take it before it burns.</li>
+      <li>Chopping board: drop raw tomato or lettuce, press ACT 3 times with empty hands, once more to pick it up.</li>
+      <li>Plate: put food on it. Raw, burnt or extra food makes the order screen say “Fix plate”. Bell: serve. Trash: throw away what you hold, or clear the plate with empty hands.</li>
+      <li>Bun and cheese earn 5 points each, meat earns 15, and tomato and lettuce earn 10 each. The speed bonus starts at 10 per order. It drops by one at 18 seconds and every 3 seconds after that.</li>
+      <li>Red lights pulse around the edge for the final 15 seconds. A correct serve in the last 5 seconds earns another 10 points and sends a gold ripple from the bell.</li>
     </ul>
     <h3>The model</h3>
     <ul>
       <li>Drag to orbit, scroll or pinch to zoom, right-drag to pan. <b>Showcase</b> slowly spins it for presenting.</li>
-      <li><b>Show LED strand</b> lifts the acrylic to show the strand underneath, with each bulb's address (bulb number = address + 1). Grey dashed numbers are the six route bulbs that sit under blocks and stay dark. The orange cable is the data input at I6 (address 0); addresses 88-99 are the unused tail.</li>
+      <li><b>Show LED strand</b> lifts the acrylic to show each installed bulb's address (bulb number = address + 1). Grey dashed numbers mark the six bulbs covered by blocks. The orange cable enters at I6 (address 0). The physical strand ends at 87. The team cut off the 12-bulb tail.</li>
     </ul>
     <p style="margin:14px 0 0"><button class="btn" id="helpClose">Got it</button></p>
   </div>
@@ -125,490 +129,11 @@ body.show #toolbar .hide-show,body.show #dock,body.show #serial{display:none}
 
 <div id="nogl" class="ui"><div><h2>3D didn't load</h2><p>Your browser couldn't start the 3D view or load its library. <a href="flat.html" style="color:var(--accent2)">Open the flat version</a>.</p></div></div>
 
+<script src="game.js"></script>
+<script src="panel.js"></script>
 <script>
 "use strict";
-/* ======================= V16 board layout (BoardLayout.h) ======================= */
-const GRID = [
-  "..##..#......",
-  "..B...#...#..",
-  "..##M.....K..",
-  "......###.#..",
-  "##H#..S...P..",
-  "......###.#..",
-  "..##T.....C..",
-  "..L...#...#..",
-  "..###.X......"
-];
-const LEDS = [
-  [19, 20, -1, -1, 29, 30, -1, 36, 37, 60, 61, 62, 63],
-  [18, 21, -1, 27, 28, 31, -1, 35, 38, 59, -1, 87, 64],
-  [17, 22, -1, -1, -1, 32, 33, 34, 39, 58, -1, 86, 65],
-  [16, 23, 24, 25, 46, 45, -1, -1, -1, 57, -1, 85, 66],
-  [-1, -1, -1, -1, 47, 44, -1, 42, 41, 56, -1, 84, 67],
-  [14,  7,  6,  5, 48, 49, -1, -1, -1, 55, -1, 83, 68],
-  [13,  8, -1, -1, -1, 50, 51, 52, 53, 54, -1, 82, 69],
-  [12,  9, -1,  3,  2,  1, -1, 77, 78, 79, -1, 81, 70],
-  [11, 10, -1, -1, -1,  0, -1, 76, 75, 74, 73, 72, 71]
-];
-const ROWS = 9, COLS = 13, START_ROW = 4, START_COL = 5, NUM_LEDS = 100;
-const ROW_NAMES = "ABCDEFGHI";
-// Dark positions under counters or stations. Addresses 88-99 are unused tail LEDs.
-const DARK_LEDS = {4:[6,3], 15:[4,0], 26:[2,3], 40:[3,8], 43:[4,6], 80:[7,10]};
-
-/* ======================= Game constants (OvercookedSketch_V16.ino) ======================= */
-const GAME_DURATION = 180000, COOK_SECONDS = 5, BURN_SECONDS = 5, CHOPS_REQUIRED = 5;
-const FLOOR_BRIGHTNESS = 60, FLOOR_GLOW = 16, FACING_GLOW = 48;
-const IT_BUN=1, IT_MEAT=2, IT_TOMATO=3, IT_LETTUCE=4, IT_CHEESE=5, NUM_ITEMS=5;
-const ST_CHOP=6, ST_COOK=7, ST_PLATE=8, ST_BELL=9, ST_TRASH=10;
-const STATION_TILES = "BMTLHCKPSX";
-const ITEM_LETTERS = " BMTLH";
-const ITEM_NAMES = ["", "BUN", "MEAT", "TOM", "LET", "CHZ"];
-const ITEM_POINTS = [0, 5, 15, 10, 10, 5];
-const ITEM_RGB = [[0,0,0],[180,90,0],[110,20,0],[255,0,0],[0,200,0],[255,200,0]];
-const RAW=0, READY=1, BURNT=2;
-const P_EMPTY=0, P_PREP=1, P_READY=2, P_BURNT=3;
-const READY_SCREEN=0, PLAYING=1, OVER=2;
-const MOVE_DELAY = 150, JOY_SETTLE_MS = 40;
-const FLASH_PERIOD = 200, LOCAL_FLASH_MS = 300;
-
-/* ======================= State ======================= */
-const t0 = performance.now();
-const gameMillis = () => performance.now() - t0;
-let S;  // game state
-function freshState(){
-  return {
-    state: READY_SCREEN, playerRow: START_ROW, playerCol: START_COL, faceDr: -1, faceDc: 0,
-    held: 0, heldState: RAW, prep: [{item:0,phase:P_EMPTY,started:0},{item:0,phase:P_EMPTY,started:0}],
-    chopPresses: 0, gameEndTime: 0, gameOverAt: 0, score: 0, ordersDone: 0, newHighScore: false,
-    orderMask: 0, plate: Array.from({length:NUM_ITEMS+1},()=>[0,0,0]),
-    rows: [[pad(""),pad("")],[pad(""),pad("")]], messageActive:false, messageUntil:0,
-    flashing:false, flashColor:[0,0,0], flashStart:0, flashUntil:0, flashOn:false,
-    localFlashOn:false, localFlashPixel:-1, localFlashStart:0,
-    joyDr:0, joyDc:0, joySince:0, joyStepped:false, lastMove:0
-  };
-}
-let highScore = 0;
-try { highScore = parseInt(localStorage.getItem("cooked-best") || "0", 10) || 0; } catch(e) {}
-function saveBest(){ try { localStorage.setItem("cooked-best", String(highScore)); } catch(e) {} }
-
-/* ======================= Helpers ======================= */
-function pad(t){ t = String(t); return (t + " ".repeat(16)).slice(0,16); }
-const tileAt = (r,c) => GRID[r][c];
-const onMap = (r,c) => r>=0 && r<ROWS && c>=0 && c<COLS;
-const ledAt = (r,c) => onMap(r,c) ? LEDS[r][c] : -1;
-function stationAt(r,c){ const i = STATION_TILES.indexOf(tileAt(r,c)); return i<0 ? 0 : i+1; }
-const bitOf = i => 1<<i;
-function orderPoints(){ let p=0; for(let i=1;i<=NUM_ITEMS;i++) if(S.orderMask & bitOf(i)) p+=ITEM_POINTS[i]; return p; }
-function clearPlate(){ S.plate.forEach(a=>{a[0]=a[1]=a[2]=0;}); }
-function plateHasFood(){ for(let i=1;i<=NUM_ITEMS;i++) if(S.plate[i][0]||S.plate[i][1]||S.plate[i][2]) return true; return false; }
-function missingItems(){ let m=S.orderMask; for(let i=1;i<=NUM_ITEMS;i++) if(S.plate[i][READY]) m&=~bitOf(i); return m; }
-function plateHasMistake(){
-  for(let i=1;i<=NUM_ITEMS;i++){
-    const expected = (S.orderMask & bitOf(i)) ? 1 : 0;
-    if(S.plate[i][RAW] || S.plate[i][BURNT] || S.plate[i][READY] > expected) return true;
-  }
-  return false;
-}
-const plateMatchesOrder = () => !missingItems() && !plateHasMistake();
-function prepStationFor(item){ if(item===IT_MEAT) return ST_COOK; if(item===IT_TOMATO||item===IT_LETTUCE) return ST_CHOP; return 0; }
-const prepOf = s => S.prep[s===ST_CHOP ? 0 : 1];
-const timeLeftMs = () => S.gameEndTime - gameMillis();
-function secsUntil(t, now){ const ms = t - now; return ms <= 0 ? 0 : Math.floor((ms + 999) / 1000); }
-function letters(mask){ let s=""; for(let i=1;i<=NUM_ITEMS;i++) if(mask & bitOf(i)) s+=ITEM_LETTERS[i]; return s; }
-const randInt = (a,b) => a + Math.floor(Math.random()*(b-a));
-
-/* ======================= LCD pages ======================= */
-const ORDER_LCD = 0, KITCHEN_LCD = 1;
-function printRow(screen,row,text){ S.rows[screen][row] = pad(text); }
-function holdMessage(ms){ S.messageUntil = gameMillis() + ms; S.messageActive = true; }
-function showMessage(l1,l2,ms){ printRow(KITCHEN_LCD,0,l1); printRow(ORDER_LCD,1,l2); holdMessage(ms); }
-function nope(l1,l2){
-  const r=S.playerRow+S.faceDr, c=S.playerCol+S.faceDc;
-  S.localFlashPixel = onMap(r,c) ? ledAt(r,c) : -1;
-  if(S.localFlashPixel < 0) S.localFlashPixel = ledAt(S.playerRow,S.playerCol);
-  S.localFlashStart = gameMillis();
-  S.localFlashOn = true;
-  showMessage(l1,l2,900);
-}
-function heldText(){
-  const h=S.held;
-  if(h===0) return "empty";
-  if(S.heldState===BURNT) return "brn "+ITEM_NAMES[h];
-  if(prepStationFor(h)===0) return ITEM_NAMES[h];
-  if(S.heldState===RAW) return "raw "+ITEM_NAMES[h];
-  return (h===IT_MEAT ? "ckd " : "chp ") + ITEM_NAMES[h];
-}
-function stoveSecondsLeft(now){
-  const st = prepOf(ST_COOK);
-  if(st.phase!==P_PREP && st.phase!==P_READY) return 0;
-  let deadline = st.started + 1000*COOK_SECONDS;
-  if(st.phase===P_READY) deadline += 1000*BURN_SECONDS;
-  return secsUntil(deadline, now);
-}
-function showOrder(){
-  printRow(ORDER_LCD,0,"Order "+(S.ordersDone+1)+": "+letters(S.orderMask));
-  if(S.messageActive) return;
-  if(plateHasMistake()) printRow(ORDER_LCD,1,"PLATE ERROR");
-  else if(plateMatchesOrder()) printRow(ORDER_LCD,1,"RING BELL!");
-  else printRow(ORDER_LCD,1,"Need: "+letters(missingItems())+" +"+orderPoints());
-}
-function showKitchen(stoveSeconds){
-  if(!S.messageActive) printRow(KITCHEN_LCD,0,"Hand: "+heldText());
-  let stove;
-  switch(prepOf(ST_COOK).phase){
-    case P_PREP: stove="Cook "+stoveSeconds+"s"; break;
-    case P_READY: stove="Ready "+stoveSeconds+"s"; break;
-    case P_BURNT: stove="Burnt!"; break;
-    default: stove="Stove -";
-  }
-  stove = (stove + "         ").slice(0, Math.max(9, stove.length));
-  const chop = prepOf(ST_CHOP);
-  if(chop.phase===P_EMPTY) printRow(KITCHEN_LCD,1,stove+"Chop -");
-  else printRow(KITCHEN_LCD,1,stove+ITEM_NAMES[chop.item]+" "+S.chopPresses+"/"+CHOPS_REQUIRED);
-}
-function updateDisplay(stoveSeconds){
-  if(S.state===PLAYING){ showOrder(); showKitchen(stoveSeconds); return; }
-  if(S.state===READY_SCREEN){
-    printRow(ORDER_LCD,0,"COOKING GAME");
-    printRow(ORDER_LCD,1,"ACT to start");
-    printRow(KITCHEN_LCD,1,"Face + press ACT");
-  } else {
-    printRow(ORDER_LCD,0,"TIME'S UP!");
-    printRow(ORDER_LCD,1,"Final: "+S.score);
-    if(!S.messageActive) printRow(KITCHEN_LCD,1,"ACT to restart");
-  }
-  printRow(KITCHEN_LCD,0,(S.newHighScore ? "NEW BEST: " : "Best: ")+highScore);
-}
-
-/* ======================= Flashes ======================= */
-function startFlash(rgb,duration){
-  S.flashing=true; S.flashColor=rgb; S.flashStart=gameMillis(); S.flashUntil=S.flashStart+duration; S.flashOn=true;
-}
-function updateFlashes(){
-  const now=gameMillis();
-  if(S.flashing && now - S.flashUntil >= 0) S.flashing=false;
-  S.flashOn = S.flashing && Math.floor((now - S.flashStart)/FLASH_PERIOD) % 2 === 0;
-  if(S.localFlashPixel>=0 && now - S.localFlashStart >= LOCAL_FLASH_MS) S.localFlashPixel=-1;
-  S.localFlashOn = S.localFlashPixel>=0 && ((now - S.localFlashStart) % 160) < 80;
-}
-
-/* ======================= Orders and prep ======================= */
-function generateOrder(){
-  let m = bitOf(IT_BUN) | bitOf(IT_MEAT);
-  if(S.ordersDone===1) m |= bitOf(IT_CHEESE);
-  else if(S.ordersDone===2) m |= bitOf(IT_LETTUCE);
-  else if(S.ordersDone>=3){
-    m |= bitOf(IT_TOMATO)|bitOf(IT_LETTUCE)|bitOf(IT_CHEESE);
-    if(S.ordersDone<5) m &= ~bitOf(IT_TOMATO + randInt(0,3));
-  }
-  S.orderMask = m;
-}
-function updatePrep(now){
-  const st=prepOf(ST_COOK);
-  if(st.phase===P_EMPTY || st.phase===P_BURNT) return;
-  const el = now - st.started;
-  let ph=P_PREP;
-  if(el >= 1000*(COOK_SECONDS+BURN_SECONDS)) ph=P_BURNT;
-  else if(el >= 1000*COOK_SECONDS) ph=P_READY;
-  st.phase=ph;
-}
-
-/* ======================= Game flow ======================= */
-function startGame(){
-  S.score=0; S.ordersDone=0; S.newHighScore=false;
-  S.playerRow=START_ROW; S.playerCol=START_COL; S.faceDr=-1; S.faceDc=0;
-  S.held=0; S.heldState=RAW; clearPlate();
-  S.prep=[{item:0,phase:P_EMPTY,started:0},{item:0,phase:P_EMPTY,started:0}];
-  S.chopPresses=0; S.localFlashPixel=-1; S.joyDr=S.joyDc=0; S.joyStepped=false;
-  S.state=PLAYING; S.gameEndTime=gameMillis()+GAME_DURATION; S.messageActive=false;
-  generateOrder();
-}
-function endGame(){
-  S.state=OVER; S.gameOverAt=gameMillis(); S.localFlashPixel=-1;
-  if(S.score>highScore){ highScore=S.score; S.newHighScore=true; saveBest(); }
-  printRow(KITCHEN_LCD,1,"Round complete");
-  holdMessage(2500);
-  startFlash(S.newHighScore ? [0,255,0] : [255,0,0], 1500);
-}
-
-/* ======================= Station actions ======================= */
-function grabItem(item){
-  if(S.held!==0){ nope("HANDS FULL!","Use or trash it"); return; }
-  S.held=item; S.heldState = prepStationFor(item) ? RAW : READY;
-}
-function usePrep(s){
-  const p=prepOf(s), stove=(s===ST_COOK);
-  if(p.phase===P_EMPTY){
-    if(S.held===0){ if(stove) nope("STOVE","Bring raw MEAT"); else nope("CUTTING BOARD","Bring TOM or LET"); return; }
-    if(S.heldState===BURNT){ nope("BURNT FOOD!","Take it to trash"); return; }
-    if(prepStationFor(S.held)!==s){ if(stove) nope("CAN'T COOK THAT","Only MEAT"); else nope("CAN'T CHOP THAT","Only TOM or LET"); return; }
-    if(S.heldState===READY){ nope(stove?"ALREADY COOKED":"ALREADY CHOPPED","Take it to plate"); return; }
-    p.item=S.held; p.phase=P_PREP;
-    if(stove) p.started=gameMillis(); else S.chopPresses=0;
-    S.held=0;
-  } else {
-    if(S.held!==0){ nope("HANDS FULL!","Use or trash it"); return; }
-    if(!stove && p.phase===P_PREP){
-      if(++S.chopPresses===CHOPS_REQUIRED) p.phase=P_READY;
-    } else {
-      S.held=p.item;
-      S.heldState = p.phase===P_READY ? READY : p.phase===P_BURNT ? BURNT : RAW;
-      p.item=0; p.phase=P_EMPTY; p.started=0;
-    }
-  }
-}
-function usePlate(){
-  if(!S.held){ nope("HANDS EMPTY","Bring ingredient"); return; }
-  if(S.plate[S.held][S.heldState] < 255) S.plate[S.held][S.heldState]++;
-  S.held=0;
-}
-function ringBell(){
-  if(plateMatchesOrder()){
-    const pts=orderPoints();
-    S.score+=pts; S.ordersDone++; clearPlate(); generateOrder();
-    printRow(KITCHEN_LCD,0,"CORRECT! +"+pts);
-    printRow(ORDER_LCD,1,"Score: "+S.score);
-    holdMessage(1200);
-    startFlash([0,255,0],700);
-  } else {
-    showMessage("WRONG ORDER!", plateHasMistake() ? "Trash the plate" : "Add needed food", 1200);
-    startFlash([255,0,0],400);
-  }
-}
-function useTrash(){
-  if(S.held){ S.held=0; S.heldState=RAW; showMessage("ITEM TRASHED","Plate kept",900); }
-  else if(plateHasFood()){ clearPlate(); showMessage("PLATE CLEARED","Same order",900); }
-}
-function interact(){
-  const r=S.playerRow+S.faceDr, c=S.playerCol+S.faceDc;
-  const s = onMap(r,c) ? stationAt(r,c) : 0;
-  if(s===0){ nope("NO STATION","Face a station"); return; }
-  if(s<=NUM_ITEMS) grabItem(s);
-  else if(s===ST_CHOP||s===ST_COOK) usePrep(s);
-  else if(s===ST_PLATE) usePlate();
-  else if(s===ST_BELL) ringBell();
-  else if(s===ST_TRASH) useTrash();
-}
-
-/* ======================= Input ======================= */
-const inputQ = [];   // ACT presses ("act") and keyboard taps ([dr,dc]), kept in the order they arrived
-const keyDirs = [];          // held keyboard directions, newest last
-let stickDir = [0,0];        // from the on-screen joystick
-function currentDir(){
-  if(stickDir[0]||stickDir[1]) return stickDir;
-  return keyDirs.length ? keyDirs[keyDirs.length-1].d : [0,0];
-}
-function step(dr,dc,now){
-  S.joyStepped=true; S.lastMove=now; S.faceDr=dr; S.faceDc=dc;
-  const nr=S.playerRow+dr, nc=S.playerCol+dc;
-  if(!onMap(nr,nc) || tileAt(nr,nc)!=='.') return;   // blocked: just turn
-  S.playerRow=nr; S.playerCol=nc;
-}
-// One queue, processed in arrival order, so "ACT then Right" in the same frame chops before it moves.
-// A tap is always at least one step (even a very quick one); movement entered before PLAY is discarded.
-function processInputs(){
-  while(inputQ.length){
-    const ev=inputQ.shift(), now=gameMillis();
-    if(ev==="act"){
-      if(S.state===PLAYING){
-        if(timeLeftMs()<=0) endGame();
-        else { updatePrep(now); interact(); }
-      } else if(S.state===READY_SCREEN || now - S.gameOverAt >= 2500){
-        startGame();
-      }
-    } else if(S.state===PLAYING){
-      step(ev[0],ev[1],now);
-      S.joyDr=ev[0]; S.joyDc=ev[1]; S.joySince=now-JOY_SETTLE_MS;   // holding the key keeps repeating
-    }
-  }
-}
-// Held stick or key: 40 ms settle, then a step every 150 ms (as in the sketch).
-function handleMovement(){
-  const now=gameMillis();
-  const [dr,dc] = currentDir();
-  if(dr!==S.joyDr || dc!==S.joyDc){ S.joyDr=dr; S.joyDc=dc; S.joySince=now; S.joyStepped=false; }
-  if(dr===0 && dc===0) return;
-  if(now - S.joySince < JOY_SETTLE_MS) return;
-  if(S.joyStepped && now - S.lastMove < MOVE_DELAY) return;
-  step(dr,dc,now);
-}
-const KEYMAP = {ArrowUp:[-1,0],KeyW:[-1,0],ArrowDown:[1,0],KeyS:[1,0],ArrowLeft:[0,-1],KeyA:[0,-1],ArrowRight:[0,1],KeyD:[0,1]};
-function typingInField(e){ const t=e.target; return t && (t.tagName==="INPUT" || t.tagName==="TEXTAREA"); }
-window.addEventListener("keydown",e=>{
-  if(typingInField(e)) return;
-  if(KEYMAP[e.code]){ e.preventDefault(); if(!keyDirs.some(k=>k.code===e.code)){ keyDirs.push({code:e.code,d:KEYMAP[e.code]}); inputQ.push(KEYMAP[e.code]); } return; }
-  if(e.code==="Space"||e.code==="Enter"||e.code==="NumpadEnter"){
-    e.preventDefault(); if(!e.repeat){ inputQ.push("act"); pressActVisual(true); }
-  }
-});
-window.addEventListener("keyup",e=>{
-  if(KEYMAP[e.code]){ const i=keyDirs.findIndex(k=>k.code===e.code); if(i>=0) keyDirs.splice(i,1); }
-  if(e.code==="Space"||e.code==="Enter"||e.code==="NumpadEnter") pressActVisual(false);
-});
-window.addEventListener("blur",()=>{ keyDirs.length=0; stickDir=[0,0]; });
-
-/* ======================= Control panel (SVG, mm, panel centre = 0,0, +y toward the player) ======================= */
-const NS="http://www.w3.org/2000/svg";
-const panel=document.getElementById("panel");
-function el(tag,attrs,parent){ const n=document.createElementNS(NS,tag); for(const k in attrs) n.setAttribute(k,attrs[k]); (parent||panel).appendChild(n); return n; }
-const PAINT="#c8243a", PANEL="#f1e4c6", PANEL_EDGE="#cdb78d";
-const defs=el("defs",{});
-defs.innerHTML = `
- <linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7ecd3"/><stop offset="1" stop-color="#e6d5b1"/></linearGradient>
- <radialGradient id="knob" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#6b6b6b"/><stop offset=".6" stop-color="#262626"/><stop offset="1" stop-color="#0d0d0d"/></radialGradient>
- <radialGradient id="yel" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#fff3a6"/><stop offset=".55" stop-color="#f6c419"/><stop offset="1" stop-color="#b58400"/></radialGradient>
- <linearGradient id="lcdg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9d84a"/><stop offset="1" stop-color="#9cc13a"/></linearGradient>
- <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation=".55" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
-el("rect",{x:-125,y:-93,width:250,height:186,rx:6,fill:"url(#pg)",stroke:PANEL_EDGE,"stroke-width":.8});
-
-function label(text,x,y,size,extra){ const t=el("text",Object.assign({x,y,"text-anchor":"middle","dominant-baseline":"middle",fill:PAINT,
-  "font-family":"'Arial Black','Trebuchet MS',sans-serif","font-weight":900,"font-size":size||5.2,"letter-spacing":.5},extra||{})); t.textContent=text; return t; }
-
-// COOKED sign (frame -40..40 x 74..89.8)
-el("rect",{x:-40,y:-89.8,width:80,height:15.8,rx:1.5,fill:"none",stroke:PAINT,"stroke-width":.7,"stroke-dasharray":"2 1.2"});
-label("COOKED",0,-81.7,11.5,{"letter-spacing":2.2});
-// rail and ticket
-el("rect",{x:-104,y:-71.2,width:84,height:1.2,rx:.4,fill:PAINT});
-const tk=[]; tk.push("M-102,-63 L-22,-63 L-22,-31");
-for(let x=-22,i=0;x>-102;x-=4,i++) tk.push(`L${Math.max(-102,x-2)},${i%2?-31:-29}`);
-tk.push("L-102,-31 Z");
-el("path",{d:tk.join(" "),fill:"#fffaf0",stroke:PAINT,"stroke-width":.5,"stroke-dasharray":"1.6 1"});
-for(const cx of [-86,-38]){ el("rect",{x:cx-2,y:-71,width:4,height:9,rx:.8,fill:"#9aa0a6",stroke:"#5f6368","stroke-width":.3}); }
-label("ORDER UP!",-62,-20,6);
-
-// LCD builder (ring 78 x 34.8, window 71.8 x 24.8)
-function makeLcd(cx,cy){
-  const y=-cy;
-  el("rect",{x:cx-39,y:y-17.4,width:78,height:34.8,rx:2,fill:"#1f6b3a",stroke:"#11421f","stroke-width":.5});
-  el("rect",{x:cx-35.9,y:y-12.4,width:71.8,height:24.8,rx:1,fill:"#111"});
-  el("rect",{x:cx-32.6,y:y-8.4,width:65.2,height:16.8,rx:.6,fill:"url(#lcdg)"});
-  const rows=[];
-  for(let r=0;r<2;r++){
-    const g=el("g",{});
-    const cells=[];
-    for(let c=0;c<16;c++){
-      const x=cx-32+c*4.0, yy=y-7.6+r*8.0;
-      el("rect",{x:x+.2,y:yy,width:3.5,height:7.2,fill:"#a8ca40",opacity:.55},g);
-      const t=el("text",{x:x+1.95,y:yy+5.6,"text-anchor":"middle","font-family":"ui-monospace,Consolas,'Courier New',monospace","font-weight":700,"font-size":6.3,fill:"#1b2a0c"},g);
-      cells.push(t);
-    }
-    rows.push(cells);
-  }
-  return rows;
-}
-const lcdOrder = makeLcd(-62,47);
-const lcdKitchen = makeLcd(35,8);
-label("KITCHEN",35,18,6);
-
-// 7-segment digits
-const SEG = {0:"abcdef",1:"bc",2:"abdeg",3:"abcdg",4:"bcfg",5:"acdfg",6:"acdefg",7:"abc",8:"abcdefg",9:"abcdfg"};
-function makeDigit(cx,cy,parent){
-  const w=7.6,h=13.6,t=1.35,sk=-0.1;
-  const g=el("g",{transform:`translate(${cx},${cy}) skewX(-6)`},parent);
-  const hx=w/2, hy=h/2;
-  const segs={
-    a:[-hx+t*.6,-hy,w-t*1.2,t,true], d:[-hx+t*.6,hy-t,w-t*1.2,t,true], g:[-hx+t*.6,-t/2,w-t*1.2,t,true],
-    f:[-hx,-hy+t*.6,t,hy-t*.9,false], b:[hx-t,-hy+t*.6,t,hy-t*.9,false],
-    e:[-hx,t*.3,t,hy-t*.9,false], c:[hx-t,t*.3,t,hy-t*.9,false]
-  };
-  const out={};
-  for(const k in segs){ const [x,y,ww,hh]=segs[k]; out[k]=el("rect",{x,y,width:ww,height:hh,rx:.55,fill:"#220707"},g); }
-  out.dp=el("circle",{cx:hx+1.3,cy:hy-.6,r:.8,fill:"#220707"},g);
-  return out;
-}
-function setDigit(d,val,dp){
-  const on = val===null ? "" : SEG[val];
-  for(const k of "abcdefg"){ const lit=on.includes(k); d[k].setAttribute("fill",lit?"#ff3b2f":"#220707"); d[k].setAttribute("filter",lit?"url(#glow)":""); }
-  d.dp.setAttribute("fill",dp?"#ff3b2f":"#220707"); d.dp.setAttribute("filter",dp?"url(#glow)":"");
-}
-// clock: centre (40,58), shown digits at 33.65 / 46.35 / 59.05 (far-left digit hidden)
-el("rect",{x:27.86,y:-69.6,width:37.12,height:29.2,rx:1.4,fill:"#160c0a",stroke:"#7a6448","stroke-width":.5});
-el("rect",{x:28.6,y:-68.2,width:35.6,height:20.4,rx:1,fill:"#0b0b0b"});
-const clockDigits=[33.65,46.35,59.05].map(x=>makeDigit(x,-58));
-label("SHIFT",46.4,-33,6);
-// score: centres 74.29 / 86.99 / 99.69
-el("rect",{x:66.9,y:-69.6,width:40.2,height:29.2,rx:1.4,fill:"#160c0a",stroke:"#7a6448","stroke-width":.5});
-const scoreDigits=[74.29,86.99,99.69].map(x=>{ el("rect",{x:x-6.1,y:-67.6,width:12.2,height:19.2,rx:.8,fill:"#0b0b0b"}); return makeDigit(x,-58); });
-label("TIPS",87,-33,6);
-
-// burger art (5,-45)
-(function(){
-  const g=el("g",{transform:"translate(5,45)",fill:"none",stroke:PAINT,"stroke-width":.9,"stroke-linejoin":"round","stroke-linecap":"round"});
-  el("path",{d:"M-13,-3 Q-13,-12 0,-12 Q13,-12 13,-3 Z"},g);
-  el("path",{d:"M-14,0 q3.5,-2.5 7,0 t7,0 t7,0 t7,0"},g);
-  el("rect",{x:-13.5,y:2,width:27,height:3.6,rx:1.6},g);
-  el("path",{d:"M-13,8 L13,8 Q13,12 9,12 L-9,12 Q-13,12 -13,8 Z"},g);
-  for(const [x,y] of [[-6,-8],[0,-9.5],[6,-8],[-2,-6],[3.5,-6]]) el("ellipse",{cx:x,cy:y,rx:.8,ry:.45,fill:PAINT,stroke:"none"},g);
-})();
-// bell art (68,-45)
-(function(){
-  const g=el("g",{transform:"translate(68,45)",fill:"none",stroke:PAINT,"stroke-width":.9,"stroke-linejoin":"round"});
-  el("path",{d:"M-9,4 Q-9,-7 0,-7 Q9,-7 9,4 Z"},g);
-  el("rect",{x:-11,y:4,width:22,height:2.4,rx:1},g);
-  el("rect",{x:-1.2,y:-9.6,width:2.4,height:2.6,rx:.8},g);
-})();
-
-// ACT button (90,-45)
-el("circle",{cx:90,cy:45,r:10.5,fill:"#3a3a3a",stroke:"#1d1d1d","stroke-width":.6});
-const actBtn=el("circle",{cx:90,cy:45,r:8.1,fill:"url(#yel)",stroke:"#8a6500","stroke-width":.5,style:"cursor:pointer"});
-label("SERVE",90,64,6);
-function pressActVisual(down){ actBtn.setAttribute("r",down?7.5:8.1); }
-actBtn.addEventListener("pointerdown",e=>{ e.preventDefault(); inputQ.push("act"); pressActVisual(true); });
-["pointerup","pointerleave","pointercancel"].forEach(ev=>actBtn.addEventListener(ev,()=>pressActVisual(false)));
-
-// Joystick (-80,-45)
-el("circle",{cx:-80,cy:45,r:12.5,fill:"#1a1a1a",stroke:"#3d3d3d","stroke-width":.6});
-el("circle",{cx:-80,cy:45,r:9.5,fill:"#f2f2f2",stroke:"#c4c4c4","stroke-width":.4});
-for(const [dx,dy] of [[0,-6.8],[0,6.8],[-6.8,0],[6.8,0]]) el("circle",{cx:-80+dx,cy:45+dy,r:.6,fill:"#bbb"});
-const knobG=el("g",{style:"cursor:grab"});
-el("circle",{cx:0,cy:0,r:6.8,fill:"url(#knob)",stroke:"#000","stroke-width":.4},knobG);
-el("circle",{cx:0,cy:0,r:4.2,fill:"none",stroke:"#4a4a4a","stroke-width":.35},knobG);
-label("MOVE",-80,70,6);
-let knobPos=[0,0], dragging=null;
-function setKnob(x,y){ knobPos=[x,y]; knobG.setAttribute("transform",`translate(${-80+x},${45+y})`); }
-setKnob(0,0);
-function svgPoint(evt){ const p=panel.createSVGPoint(); p.x=evt.clientX; p.y=evt.clientY; return p.matrixTransform(panel.getScreenCTM().inverse()); }
-const JOY_R=7;
-function stickFromKnob(){
-  const [x,y]=knobPos, ax=Math.abs(x), ay=Math.abs(y), th=JOY_R*250/511;
-  if(ax<th && ay<th){ stickDir=[0,0]; return; }
-  stickDir = ay>=ax ? [y<0?-1:1,0] : [0,x>0?1:-1];
-}
-function dragTo(evt){
-  const p=svgPoint(evt); let x=p.x+80, y=p.y-45; const d=Math.hypot(x,y);
-  if(d>JOY_R){ x*=JOY_R/d; y*=JOY_R/d; } setKnob(x,y); stickFromKnob();
-}
-knobG.addEventListener("pointerdown",e=>{ e.preventDefault(); dragging=e.pointerId; knobG.setPointerCapture(e.pointerId); dragTo(e); });
-knobG.addEventListener("pointermove",e=>{ if(dragging===e.pointerId) dragTo(e); });
-function release(e){ if(dragging===e.pointerId){ dragging=null; setKnob(0,0); stickDir=[0,0]; } }
-knobG.addEventListener("pointerup",release); knobG.addEventListener("pointercancel",release);
-
-
-/* ======================= LED colours (drawBoard in the sketch) ======================= */
-function dimTo(rgb,level){ const k=level+1; return rgb.map(v=>(v*k)>>8); }
-// The real LEDs look much brighter than their raw values; this maps 0..60 onto a visible 0..1.
 const shade = v => v<=0 ? 0 : Math.min(1, Math.sqrt(v/FLOOR_BRIGHTNESS));
-function playerColor(){
-  if(S.state!==PLAYING || S.held===0) return [255,255,255];
-  if(S.heldState===BURNT) return [255,0,0];
-  const d = S.heldState===RAW ? 2 : 1;
-  return ITEM_RGB[S.held].map(v=>Math.floor(v/d));
-}
-function pixelColors(){
-  const px=new Array(NUM_LEDS).fill(null).map(()=>[0,0,0]);
-  const fr=S.playerRow+S.faceDr, fc=S.playerCol+S.faceDc, showFacing=S.state===PLAYING;
-  const flash=dimTo(S.flashColor,FLOOR_BRIGHTNESS), chef=ledAt(S.playerRow,S.playerCol);
-  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
-    const idx=LEDS[r][c]; if(idx<0) continue;
-    const facing=showFacing && r===fr && c===fc;
-    if(S.flashOn && idx!==chef) px[idx]=flash;
-    else if(idx===chef) px[idx]=dimTo(playerColor(),FLOOR_BRIGHTNESS);
-    else { const g=facing?FACING_GLOW:FLOOR_GLOW; px[idx]=dimTo([g,g,g],FLOOR_BRIGHTNESS); }
-  }
-  if(S.localFlashOn && S.localFlashPixel>=0) px[S.localFlashPixel]=[FLOOR_BRIGHTNESS,0,0];
-  return px;
-}
-
 /* ======================= 3D model (units: mm) ======================= */
 const STATION_INFO = {
   B:"BUN", M:"MEAT", T:"TOMATO", L:"LETTUCE", H:"CHEESE", C:"CHOP", K:"STOVE", P:"PLATE", S:"BELL", X:"TRASH"
@@ -766,11 +291,11 @@ function init3D(){
   }
   const wire=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,false,"centripetal"),600,.9,6,false),mat(0x8c3b1e,{roughness:.5}));
   strand.add(wire);
-  // data/power cable from the control box to address 0 at H1
-  const h1=pts[0];
+  // data/power cable from the control box to address 0 at I6
+  const inlet=pts[0];
   const cable=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0,4,BOX_Z-90), new THREE.Vector3(-120,3,BOX_Z-80), new THREE.Vector3(-250,3,BOARD_D/2+35),
-    new THREE.Vector3(-BOARD_W/2-14,3,h1.z+10), new THREE.Vector3(-BOARD_W/2-4,4,h1.z), new THREE.Vector3(h1.x,h1.y,h1.z)]),120,1.8,8,false),
+    new THREE.Vector3(0,4,BOX_Z-90), new THREE.Vector3(-18,3,BOARD_D/2+12),
+    new THREE.Vector3(inlet.x,4,BOARD_D/2+5), inlet]),32,1.8,8,false),
     mat(0xff8a2a,{roughness:.45}));
   cable.castShadow=true; scene.add(cable);
 
@@ -795,8 +320,8 @@ function init3D(){
   const capTop=new THREE.Mesh(new THREE.CylinderGeometry(5.6,7,1.4,28),mat(0x2a2a2a,{roughness:.6})); capTop.position.y=14.6; joy.add(capTop);
   joy.traverse(o=>{ if(o.isMesh) o.castShadow=true; });
   const act=new THREE.Group(); act.position.copy(P(90,45)); scene.add(act);
-  const bezel=new THREE.Mesh(new THREE.CylinderGeometry(10.5,10.8,2,32),mat(0x2a2a2a,{metalness:.3,roughness:.4})); bezel.position.y=1; act.add(bezel);
-  const cup=new THREE.Mesh(new THREE.CylinderGeometry(8,8,6,32),mat(0xf6c419,{roughness:.35,emissive:new THREE.Color(0x3a2a00)})); cup.position.y=4; act.add(cup);
+  const bezel=new THREE.Mesh(roundedBlock(18.06,1.3,18,3,.2),mat(0x2a2a2a,{metalness:.3,roughness:.4})); act.add(bezel);
+  const cup=new THREE.Mesh(new THREE.CylinderGeometry(6.5,6.5,5,32),mat(0xf6c419,{roughness:.35,emissive:new THREE.Color(0x3a2a00)})); cup.position.y=3.8; act.add(cup);
   act.traverse(o=>{ if(o.isMesh) o.castShadow=true; });
 
   // bloom (optional)
@@ -817,11 +342,11 @@ function init3D(){
 
   // click the 3D SERVE button
   const ray=new THREE.Raycaster(), ndc=new THREE.Vector2();
-  renderer.domElement.addEventListener("pointerdown",e=>{
+  bindAct(renderer.domElement,e=>{
     const r=renderer.domElement.getBoundingClientRect();
     ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
     ray.setFromCamera(ndc,camera);
-    if(ray.intersectObjects([cup,bezel]).length){ inputQ.push("act"); pressActVisual(true); setTimeout(()=>pressActVisual(false),140); }
+    return ray.intersectObjects([cup,bezel]).length>0;
   });
 
   const xrayMats=[counterMat,stationMat];
@@ -840,7 +365,7 @@ function goView(name,instant){
   if(!three) return;
   const v=VIEWS[name], c=three.camera, t=three.controls;
   const to={pos:new THREE.Vector3(...v.pos),target:new THREE.Vector3(...v.target)};
-  if(c.aspect<.9){ const k=Math.min(2.2,.9/c.aspect); to.pos.sub(to.target).multiplyScalar(k).add(to.target); }  // portrait phones: step back
+  if(c.aspect<1){ const k=Math.min(2.2,1/c.aspect); to.pos.sub(to.target).multiplyScalar(k).add(to.target); }  // fit the board and control box in portrait
   if(instant){ c.position.copy(to.pos); t.target.copy(to.target); t.update(); return; }
   camAnim={from:{pos:c.position.clone(),target:t.target.clone()},to,start:performance.now(),dur:900};
 }
@@ -854,7 +379,7 @@ function stepCamera(now){
 
 /* ----- panel texture from the SVG ----- */
 knobG.setAttribute("data-tex","skip");
-actBtn.setAttribute("data-tex","skip");
+serveButton.setAttribute("data-tex","skip");
 let texBusy=false, texWanted=false;
 function refreshPanelTexture(){
   if(!three) return;
@@ -906,7 +431,7 @@ function update3D(now){
   let tx=knobPos[0]/7, ty=knobPos[1]/7;
   if(!tx && !ty){ tx=dir[1]; ty=dir[0]; }
   three.joy.rotation.set(ty*.38,0,-tx*.38);
-  three.cup.position.y = Number(actBtn.getAttribute("r"))<8 ? 2.2 : 4;
+  three.cup.position.y = actSources.size ? 2 : 3.8;
   stepCamera(now);
   three.controls.update();
   if(three.composer) three.composer.render(); else three.renderer.render(three.scene,three.camera);
@@ -939,100 +464,16 @@ const dock=document.getElementById("dock"), dockMin=document.getElementById("doc
 function dockHeight(){ document.documentElement.style.setProperty("--dockh",(dock.offsetHeight+10)+"px"); if(three) three.resize(); }
 dockMin.addEventListener("click",()=>{ dock.classList.toggle("min"); dockMin.textContent=dock.classList.contains("min")?"Show":"Hide"; dockHeight(); });
 window.addEventListener("resize",dockHeight);
-document.getElementById("resetBest").addEventListener("click",()=>{ highScore=0; saveBest(); });
 
-/* ======================= Serial-style status line ======================= */
-const serialEl=document.getElementById("serial");
-const TILE_NAMES=["counter","bun","meat","tomato","lettuce","cheese","chop","stove","plate","bell","trash","floor"];
-let lastSerial="";
-function serialLine(seconds){
-  const facing = S.faceDr<0?'^':S.faceDr>0?'v':S.faceDc<0?'<':'>';
-  const ar=S.playerRow+S.faceDr, ac=S.playerCol+S.faceDc;
-  let target=0; if(onMap(ar,ac)) target = tileAt(ar,ac)==='.' ? 11 : stationAt(ar,ac);
-  const st=["READY","PLAY","OVER"][S.state];
-  const line=`${st} | square ${ROW_NAMES[S.playerRow]}${S.playerCol+1} ${facing} | ahead: ${TILE_NAMES[target]} | ${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,"0")} | ${S.score} pt | address ${ledAt(S.playerRow,S.playerCol)} · bulb ${ledAt(S.playerRow,S.playerCol)+1}`;
-  if(line!==lastSerial){ serialEl.textContent=line; lastSerial=line; }
-}
-
-/* ======================= "First burger" guide (help text only; never changes the game) ======================= */
-const GUIDE_STEPS = [
-  {t:"Grab a <b>bun</b> (B3) and put it on the <b>plate</b> (E11).",          done:()=>S.plate[IT_BUN][READY]>0},
-  {t:"Grab <b>meat</b> (C5) and put it on the <b>stove</b> (C11).",          done:()=>prepOf(ST_COOK).phase!==P_EMPTY},
-  {t:"When the kitchen screen says <b>Ready</b>, pick the meat up before it burns.", done:()=>S.held===IT_MEAT && S.heldState===READY},
-  {t:"Put the cooked meat on the <b>plate</b>.",                              done:()=>S.plate[IT_MEAT][READY]>0},
-  {t:"Face the <b>bell</b> (E7) and press <b>Space / the yellow SERVE button</b> for <b>+20</b>.", done:()=>S.ordersDone>=1}
-];
-let guideEl=null, guideTicks=[], guideRound=null, guideHTML="";
-function initGuide(parent,before){
-  const st=document.createElement("style");
-  st.textContent=`#guide{margin:0 0 8px;padding:8px 10px;border:1px solid rgba(242,182,50,.35);border-radius:10px;background:rgba(242,182,50,.07);font-size:13px;line-height:1.35}
-#guide .gh{display:flex;justify-content:space-between;align-items:center;font-weight:800;color:#f2b632;letter-spacing:.04em}
-#guide .gh button{background:none;border:0;color:#c9b89c;cursor:pointer;font:inherit;font-weight:600;padding:0 2px}
-#guide ol{margin:6px 0 0;padding-left:20px}#guide li{margin:2px 0;color:#c9b89c}
-#guide li.now{color:#f6ecd9}#guide li.ok{color:#7fd38a;text-decoration:line-through;text-decoration-color:rgba(127,211,138,.5)}
-#guide .gm{margin-top:5px;color:#f6ecd9}#guide.closed ol,#guide.closed .gm{display:none}`;
-  document.head.appendChild(st);
-  guideEl=document.createElement("div"); guideEl.id="guide";
-  guideEl.innerHTML=`<div class="gh"><span>🍔 First burger (20 points)</span><button type="button">hide</button></div><ol></ol><div class="gm"></div>`;
-  parent.insertBefore(guideEl,before||null);
-  const btn=guideEl.querySelector("button");
-  let closed=window.innerWidth<760; try{ const v=localStorage.getItem("cooked-guide"); if(v) closed=v==="closed"; }catch(e){}
-  const apply=()=>{ guideEl.classList.toggle("closed",closed); btn.textContent=closed?"show":"hide"; };
-  btn.addEventListener("click",()=>{ closed=!closed; try{ localStorage.setItem("cooked-guide",closed?"closed":"open"); }catch(e){} apply(); if(typeof dockHeight==="function") dockHeight(); });
-  apply();
-}
-function updateGuide(){
-  if(!guideEl) return;
-  if(S.state===PLAYING && guideRound!==S.gameEndTime){ guideRound=S.gameEndTime; guideTicks=GUIDE_STEPS.map(()=>false); }
-  if(S.state===PLAYING) GUIDE_STEPS.forEach((s,i)=>{ if(!guideTicks[i] && s.done()) guideTicks[i]=true; });
-  const now = S.state===PLAYING ? guideTicks.indexOf(false) : -1;
-  let msg = S.state===READY_SCREEN ? "Press <b>Space / the yellow SERVE button</b> to start the round."
-          : S.state===OVER ? "Round over. Press Space / SERVE to play again."
-          : now<0 ? "Served! Next orders add cheese, then lettuce (chop it 5×), then more toppings." : "";
-  const html = GUIDE_STEPS.map((s,i)=>`<li class="${S.state===PLAYING&&guideTicks[i]?"ok":i===now?"now":""}">${s.t}</li>`).join("")+"|"+msg;
-  if(html===guideHTML) return; guideHTML=html;
-  const [li,m]=html.split("|");
-  guideEl.querySelector("ol").innerHTML=li; guideEl.querySelector(".gm").innerHTML=m;
-}
-/* ======================= Main loop (mirrors loop()) ======================= */
-const lcdShown=[["",""],["",""]];
-let panelChanged=true;
-function renderLcd(cells,screen){
-  for(let r=0;r<2;r++){ const txt=S.rows[screen][r]; if(lcdShown[screen][r]===txt) continue; lcdShown[screen][r]=txt; panelChanged=true;
-    for(let c=0;c<16;c++) cells[r][c].textContent = txt[c]===" " ? "" : txt[c]; }
-}
-const shownDigits=[];
 function frame(now){
-  if(S.state===PLAYING && timeLeftMs()<=0) endGame();
-  processInputs();
-  if(S.state===PLAYING) handleMovement();
-  const t=gameMillis();
-  let roundSeconds=0, stoveSeconds=0;
-  if(S.state===PLAYING){
-    roundSeconds=secsUntil(S.gameEndTime,t);
-    if(roundSeconds===0) endGame();
-    else { updatePrep(t); stoveSeconds=stoveSecondsLeft(t); }
-  } else if(S.state===READY_SCREEN) roundSeconds=GAME_DURATION/1000;
-  const sec=Math.min(roundSeconds,599), sc=Math.min(S.score,999);
-  const dig=[[Math.floor(sec/60),true],[Math.floor(sec%60/10),false],[sec%10,false],
-             [sc>=100?Math.floor(sc/100):null,false],[sc>=10?Math.floor(sc/10)%10:null,false],[sc%10,false]];
-  dig.forEach((d,i)=>{ const key=d[0]+"|"+d[1]; if(shownDigits[i]===key) return; shownDigits[i]=key; panelChanged=true;
-    setDigit(i<3?clockDigits[i]:scoreDigits[i-3],d[0],d[1]); });
-  if(S.messageActive && gameMillis()-S.messageUntil>=0) S.messageActive=false;
-  updateDisplay(stoveSeconds);
-  updateGuide();
-  updateFlashes();
-  renderLcd(lcdOrder,ORDER_LCD); renderLcd(lcdKitchen,KITCHEN_LCD);
-  if(panelChanged){ panelChanged=false; refreshPanelTexture(); }
-  serialLine(roundSeconds);
-  try { update3D(now||performance.now()); } catch(err){ console.error(err); }
+  if(updatePanel()) refreshPanelTexture();
+  update3D(now);
   requestAnimationFrame(frame);
 }
-S=freshState();
 initGuide(document.getElementById("dock"),document.getElementById("panel"));
+dockHeight();
 try { init3D(); goView("hero",true); }
 catch(err){ console.error(err); three=null; document.getElementById("nogl").style.display="flex"; }
-dockHeight();
 requestAnimationFrame(frame);
 </script>
 </body>
