@@ -24,3 +24,11 @@ if ('IntersectionObserver' in window) {
   observer.observe(slot);
   slot.addEventListener('animationend', () => slot.classList.remove('issue-ticket'));
 }
+
+// The link still jumps to the native controls with JavaScript disabled.
+document.getElementById('watch-demo').addEventListener('click', event => {
+  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  // Let the link navigate first so fragment navigation does not take focus back.
+  requestAnimationFrame(() => film.focus({preventScroll: true}));
+  film.play().catch(() => film.focus({preventScroll: true}));
+});
