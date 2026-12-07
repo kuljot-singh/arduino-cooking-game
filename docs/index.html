@@ -3,101 +3,219 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>COOKED! | Columbia Engineering arcade showcase</title>
-  <meta name="description" content="Five Columbia Engineering first-years built a physical Arduino-powered cooking arcade in five days. Watch the build and play the 3D recreation.">
-  <meta property="og:title" content="COOKED! | A physical Arduino cooking arcade">
-  <meta property="og:description" content="Five Columbia Engineering first-years built COOKED! in five days for Art of Engineering.">
-  <meta property="og:image" content="https://kuljot-singh.github.io/arduino-cooking-game/media/cooked-poster.jpg?v=polish">
+  <title>COOKED! | A tabletop cooking arcade</title>
+  <meta name="description" content="Five Columbia Engineering first-years built a tabletop cooking arcade in five days. Watch the physical kitchen in action, see how it works, and play the expo game.">
+  <meta property="og:title" content="COOKED! | A tabletop cooking arcade">
+  <meta property="og:description" content="One chef, three minutes. Inside Columbia Engineering’s Arduino-powered tabletop kitchen.">
+  <meta property="og:image" content="https://kuljot-singh.github.io/arduino-cooking-game/media/film-at-the-symposium.jpg">
+  <meta property="og:image:alt" content="A player at the joystick of the illuminated COOKED! tabletop arcade.">
   <link rel="canonical" href="https://kuljot-singh.github.io/arduino-cooking-game/">
-  <link rel="stylesheet" href="showcase.css">
+  <link rel="preload" href="fonts/InstrumentSerif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="showcase.css?v=5b2e211b">
+  <script src="showcase.js?v=55598b06" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header">
+  <!-- Lucide icons. See media/lucide-license.txt for ISC and Feather notices. -->
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-forward" viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M7 7h10v10M7 17 17 7"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14m7-7-7 7-7-7"/></symbol>
+    <symbol id="i-film" viewBox="0 0 24 24"><path d="m12.296 3.464 3.02 3.956M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3zM3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zm3.18-5.724 3.1 3.899"/></symbol>
+    <symbol id="i-replay" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8m0-5v5h5"/></symbol>
+  </svg>
+
+  <header class="masthead">
     <nav class="wrap" aria-label="Main navigation">
-      <a class="wordmark" href="./">COOKED!</a>
+      <a class="brand" href="./" aria-label="COOKED! home"><span class="checker" aria-hidden="true"></span>COOKED!</a>
       <div class="nav-links">
-        <a href="#film">Watch</a>
-        <a href="#play">Play</a>
+        <a href="#film">Film</a>
         <a href="#engineering">Engineering</a>
-        <a href="https://github.com/kuljot-singh/arduino-cooking-game">GitHub</a>
+        <a href="#play">Play</a>
+        <a class="repo-link" href="https://github.com/kuljot-singh/arduino-cooking-game">GitHub <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
       </div>
     </nav>
   </header>
 
-  <main class="wrap" id="main">
-    <div class="hero">
-      <section class="intro" aria-labelledby="project-title">
-        <p class="eyebrow">Columbia Engineering · Art of Engineering</p>
-        <h1 id="project-title">COOKED!</h1>
-        <p class="lead">Overcooked, built as a tabletop arcade.</p>
-        <p>Five first-year Columbia Engineering students built an Arduino-powered kitchen in five days. A joystick moves your chef from tile to tile as a point of light. You have three minutes to prep, cook and serve burgers.</p>
+  <main id="main" tabindex="-1">
+    <div class="wrap hero">
+      <div class="hero-copy">
+        <p class="folio"><span class="rule" aria-hidden="true"></span> Tabletop cooking arcade</p>
+        <h1><span class="sr-only">COOKED! </span>One chef.<br>Three minutes.</h1>
+        <p class="lede">Your chef is a point of light. Steer it from stove to serving bell in a kitchen five Columbia Engineering first-years built in five days.</p>
         <div class="actions">
-          <a class="button primary" href="play.html">Play in 3D <span aria-hidden="true">↗</span></a>
-          <a class="button" href="flat.html">Play flat version</a>
+          <a class="button" href="play.html">Play in 3D <svg class="icon" aria-hidden="true"><use href="#i-forward"/></svg></a>
+          <a class="text-action" href="#engineering">Explore the build <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></a>
         </div>
-      </section>
+      </div>
 
-      <section id="film" class="film" aria-labelledby="film-title">
-        <h2 id="film-title">Engineering showcase</h2>
-        <video id="build-film" controls playsinline preload="none" poster="media/cooked-poster.jpg?v=polish" aria-labelledby="film-title">
-          <source src="media/cooked-showcase.mp4?v=afd6e7f4" type="video/mp4">
-        </video>
-        <p class="film-link"><a href="media/cooked-showcase.mp4?v=afd6e7f4">Open the engineering showcase MP4 (0:59)</a></p>
-        <p class="film-credit">Music: <a href="https://www.incompetech.com/music/royalty-free/index.html?isrc=USUAN1200077">“Easy Lemon (60 second)” by Kevin MacLeod</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Edited for the film</p>
+      <section class="film" id="film" aria-labelledby="film-title">
+        <div class="film-mount">
+          <div class="film-label">
+            <h2 id="film-title"><svg class="icon" aria-hidden="true"><use href="#i-film"/></svg> Engineering showcase</h2>
+            <span class="timecode" aria-label="59 seconds">00:59</span>
+          </div>
+          <video id="build-film" width="1920" height="1080" controls playsinline preload="none"
+            poster="media/film-at-the-symposium.jpg" aria-labelledby="film-title">
+            <source src="media/cooked-showcase.mp4?v=afd6e7f4" type="video/mp4">
+          </video>
+        </div>
+        <div class="film-foot">
+          <a class="film-file" href="media/cooked-showcase.mp4?v=afd6e7f4">Open MP4 <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
+          <p>Music · <a href="https://www.incompetech.com/music/royalty-free/index.html?isrc=USUAN1200077">“Easy Lemon (60 second)” by Kevin MacLeod</a><br><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Trimmed, faded and mixed for the film</p>
+        </div>
       </section>
     </div>
 
-    <dl class="stats" aria-label="Build specifications">
-      <div><dt>Walkable LED tiles</dt><dd>82</dd></div>
-      <div><dt>Physical stations</dt><dd>10</dd></div>
-      <div><dt>Expo firmware static SRAM</dt><dd>994 B</dd></div>
-    </dl>
-
-    <section class="section" id="engineering" aria-labelledby="engineering-title">
-      <h2 id="engineering-title">Engineering the kitchen</h2>
-      <p class="section-intro">The Arduino Uno reads the joystick and Serve button, runs the cooking and order timers, and updates the kitchen lights and control panel.</p>
-      <div class="engineering-grid">
-        <article>
-          <h3>Fabricating the board</h3>
-          <p>A laser-cut wooden grid separates the pixels below the acrylic top. Printed blocks and station pieces turn the lit board into a kitchen you can read at a glance.</p>
-          <p class="resources"><a href="https://github.com/kuljot-singh/arduino-cooking-game/tree/main/hardware/kitchen-board">Board and station CAD</a> · <a href="https://github.com/kuljot-singh/arduino-cooking-game/blob/main/BOARD-ASSEMBLY.md">Assembly notes</a></p>
-        </article>
-        <article>
-          <h3>Routing the light</h3>
-          <p>One strand threads through 88 positions, including six hidden crossings kept dark. A C++ lookup table maps each walkable tile to its position along the wire.</p>
-          <p class="resources"><a href="https://github.com/kuljot-singh/arduino-cooking-game/blob/main/OvercookedSketch_V16/BoardLayout.h">Board map</a> · <a href="play.html">See the strand in 3D</a></p>
-        </article>
-        <article>
-          <h3>Keeping time on the Uno</h3>
-          <p>Sending a 100-address NeoPixel frame masks interrupts for about 3 ms. A free-running hardware timer keeps counting during each update, so the round clock can recover that elapsed time.</p>
-          <p class="resources"><a href="https://github.com/kuljot-singh/arduino-cooking-game/tree/main/OvercookedSketch_V16">Published V16 firmware</a> · <a href="https://github.com/kuljot-singh/arduino-cooking-game/blob/main/ENGINEERING.md">Measured results and tests</a></p>
-        </article>
-        <article>
-          <h3>Building the control panel</h3>
-          <p>Two I²C buses let LCDs with identical addresses show the order and kitchen status. A shift register scans six digits for the clock and score. The enclosure was designed around the wired display assembly.</p>
-          <p class="resources"><a href="https://github.com/kuljot-singh/arduino-cooking-game/tree/main/hardware/control-box">Enclosure CAD</a> · <a href="https://github.com/kuljot-singh/arduino-cooking-game/blob/main/BUILD-GUIDE.md">Wiring and build guide</a></p>
-        </article>
+    <div class="spec-rail">
+      <div class="wrap rail-content">
+        <div class="ticket-slot">
+          <div class="order-slip">
+            <span class="slip-head">Order 01 <span>/</span> Grill</span>
+            <p>Bun + patty</p>
+            <span class="slip-foot">20 base points</span>
+          </div>
+        </div>
+        <dl class="stats" aria-label="Arcade specifications">
+          <div><dt>Walkable LED tiles</dt><dd>82</dd></div>
+          <div><dt>Kitchen stations</dt><dd>10</dd></div>
+          <div><dt>Installed LEDs</dt><dd>88</dd></div>
+          <div><dt>Static SRAM, expo build</dt><dd>994 <small>B</small></dd></div>
+        </dl>
       </div>
+    </div>
+
+    <section class="engineering wrap" id="engineering" aria-labelledby="engineering-title">
+      <div class="section-head">
+        <div>
+          <p class="folio"><span class="rule" aria-hidden="true"></span> Engineering</p>
+          <h2 id="engineering-title">Behind the counter.</h2>
+        </div>
+        <p>One Arduino Uno reads the joystick, keeps the shift clock and lights the chef’s way across a hand-built kitchen.</p>
+      </div>
+
+      <article class="story fabrication">
+        <figure>
+          <div class="photo-pair">
+            <img src="media/fitting-the-grid.webp" width="1080" height="608" loading="lazy" decoding="async" alt="Hands fitting thin wooden dividers into the kitchen board.">
+            <img src="media/printed-stove.webp" width="590" height="787" loading="lazy" decoding="async" alt="An orange stove top with raised burner rings sitting on a blue counter block.">
+          </div>
+          <figcaption>Fitting the wooden lattice by hand. Beside it, the printed stove on its counter block.</figcaption>
+        </figure>
+        <div class="story-copy">
+          <p class="folio">Fabrication <span>/</span> Stove C11</p>
+          <h3>A stove you can hold.</h3>
+          <p>The orange burner sits on a 3D-printed block. Nine other station pieces give ingredients, prep and service their own places on the board. Below the acrylic top, laser-cut wooden walls keep each square of light distinct.</p>
+          <div class="resources"><a href="https://github.com/kuljot-singh/arduino-cooking-game/tree/main/hardware/kitchen-board">Board and station CAD</a><a href="https://github.com/kuljot-singh/arduino-cooking-game/blob/main/BOARD-ASSEMBLY.md">Assembly notes</a></div>
+        </div>
+      </article>
+
+      <article class="story routing">
+        <div class="story-copy">
+          <p class="folio">LED routing <span>/</span> Bell E7</p>
+          <h3>Two steps to service.</h3>
+          <p>Stand on E10, beside the plating station. Walk two tiles left, face the bell and press Serve. Along the wire, those three squares are LEDs 56, 41 and 42.</p>
+          <p>A C++ lookup table connects floor coordinates to strand addresses. Six LEDs stay dark where the strand passes under counters.</p>
+          <div class="resources"><a href="https://github.com/kuljot-singh/arduino-cooking-game/blob/main/OvercookedSketch_V16/BoardLayout.h">Board map</a><a href="play.html">See the strand in 3D</a></div>
+        </div>
+        <figure class="plan">
+          <div class="plan-head"><strong>North &amp; South Deli</strong><span>9 × 13 / Player view</span></div>
+          <svg class="board-plan" viewBox="0 0 436 292" role="img" aria-labelledby="map-title map-desc">
+            <title id="map-title">Plate to serving bell on the North &amp; South Deli board</title>
+            <desc id="map-desc">The chef stands at E10 beside the plate at E11, then walks left across E9 to E8, facing the bell at E7.</desc>
+            <defs><pattern id="tile" patternUnits="userSpaceOnUse" x="48" y="26" width="28" height="28"><rect x="0.5" y="0.5" width="27" height="27" rx="1" class="floor-tile"/></pattern></defs>
+            <rect x="48" y="26" width="364" height="252" fill="url(#tile)"/>
+            <g class="coords" text-anchor="middle">
+            <text x="62" y="17">1</text>
+            <text x="90" y="17">2</text>
+            <text x="118" y="17">3</text>
+            <text x="146" y="17">4</text>
+            <text x="174" y="17">5</text>
+            <text x="202" y="17">6</text>
+            <text x="230" y="17">7</text>
+            <text x="258" y="17">8</text>
+            <text x="286" y="17">9</text>
+            <text x="314" y="17">10</text>
+            <text x="342" y="17">11</text>
+            <text x="370" y="17">12</text>
+            <text x="398" y="17">13</text>
+            <text x="32" y="44">A</text>
+            <text x="32" y="72">B</text>
+            <text x="32" y="100">C</text>
+            <text x="32" y="128">D</text>
+            <text x="32" y="156">E</text>
+            <text x="32" y="184">F</text>
+            <text x="32" y="212">G</text>
+            <text x="32" y="240">H</text>
+            <text x="32" y="268">I</text>
+            </g>
+            <g class="counter">
+            <path d="M106 28h24v24h-24Z M134 28h24v24h-24Z M218 28h24v24h-24Z"/>
+            <path d="M218 56h24v24h-24Z M330 56h24v24h-24Z"/>
+            <path d="M106 84h24v24h-24Z M134 84h24v24h-24Z"/>
+            <path d="M218 112h24v24h-24Z M246 112h24v24h-24Z M274 112h24v24h-24Z M330 112h24v24h-24Z"/>
+            <path d="M50 140h24v24h-24Z M78 140h24v24h-24Z M134 140h24v24h-24Z"/>
+            <path d="M218 168h24v24h-24Z M246 168h24v24h-24Z M274 168h24v24h-24Z M330 168h24v24h-24Z"/>
+            <path d="M106 196h24v24h-24Z M134 196h24v24h-24Z"/>
+            <path d="M218 224h24v24h-24Z M330 224h24v24h-24Z"/>
+            <path d="M106 252h24v24h-24Z M134 252h24v24h-24Z M162 252h24v24h-24Z"/>
+            </g>
+            <g class="station">
+            <path d="M106 56h24v24h-24Z"/>
+            <path d="M162 84h24v24h-24Z M330 84h24v24h-24Z"/>
+            <path d="M106 140h24v24h-24Z M218 140h24v24h-24Z M330 140h24v24h-24Z"/>
+            <path d="M162 196h24v24h-24Z M330 196h24v24h-24Z"/>
+            <path d="M106 224h24v24h-24Z"/>
+            <path d="M218 252h24v24h-24Z"/>
+            </g>
+            <g class="station-code" text-anchor="middle"><text x="230" y="157">S</text><text x="342" y="157">P</text></g>
+            <path class="walk-trail" d="M258 152h56"/>
+            <circle class="step-end" cx="314" cy="152" r="3"/>
+            <g class="chef-dot"><circle class="chef-rim" cx="258" cy="152" r="9"/><circle cx="258" cy="152" r="4"/></g>
+          </svg>
+          <div class="plan-foot"><figcaption><span class="chef-key" aria-hidden="true"></span>Chef path · P, plate to S, serve</figcaption><button id="trace" type="button" hidden><svg class="icon" aria-hidden="true"><use href="#i-replay"/></svg> Trace the serve</button></div>
+        </figure>
+      </article>
+
+      <article class="story controls">
+        <figure class="panel-figure">
+          <img src="media/serve-panel.webp" width="760" height="1014" loading="lazy" decoding="async" alt="The finished COOKED! panel with two blue LCDs, red numeric displays and a yellow Serve button.">
+          <figcaption>The finished panel with its twin LCDs and yellow Serve button.</figcaption>
+        </figure>
+        <div class="story-copy">
+          <p class="folio">Control panel <span>/</span> Arduino Uno</p>
+          <h3>At the controls.</h3>
+          <dl class="panel-notes">
+            <div><dt>Order up</dt><dd>Two independent I²C buses let LCDs with the same address show different things. One carries the order, the other reports what’s happening in the kitchen.</dd></div>
+            <div><dt>Shift &amp; tips</dt><dd>One shift register scans six clock and score digits. The enclosure fits around the wired displays.</dd></div>
+            <div><dt>Round clock</dt><dd>Sending a 100-address NeoPixel frame masks interrupts for about 3 ms. Timer1 keeps counting through the update so the round clock can recover the elapsed time.</dd></div>
+          </dl>
+          <div class="resources"><a href="https://github.com/kuljot-singh/arduino-cooking-game/tree/main/hardware/control-box">Enclosure CAD</a><a href="https://github.com/kuljot-singh/arduino-cooking-game/blob/main/BUILD-GUIDE.md">Wiring guide</a><a href="https://github.com/kuljot-singh/arduino-cooking-game/tree/main/OvercookedSketch_V16">V16 firmware</a><a href="https://github.com/kuljot-singh/arduino-cooking-game/blob/main/ENGINEERING.md">Measured results</a></div>
+        </div>
+      </article>
     </section>
 
-    <section class="section play" id="play" aria-labelledby="play-title">
-      <div>
-        <h2 id="play-title">Try the expo game</h2>
-        <p>Both browser views recreate the classic V18 build the team demonstrated at the Columbia Engineering Symposium. The public build guide covers V16, and the repository documents the differences from the expo firmware.</p>
-        <p>Use WASD or the arrow keys to move, and Space to interact. On a touchscreen, use the joystick and Serve button. In 3D, turn on <strong>Show LED strand</strong> to trace the wiring.</p>
-        <div class="actions">
-          <a class="button primary" href="play.html">Play in 3D <span aria-hidden="true">↗</span></a>
-          <a class="button" href="flat.html">Play flat version</a>
+    <section class="play" id="play" aria-labelledby="play-title">
+      <div class="wrap">
+        <div class="play-head">
+          <div><p class="folio"><span class="rule" aria-hidden="true"></span> Browser simulator</p><h2 id="play-title">Take the next shift.</h2></div>
+          <div class="actions">
+            <a class="button" href="play.html">Play in 3D <svg class="icon" aria-hidden="true"><use href="#i-forward"/></svg></a>
+            <a class="text-action" href="flat.html">Play flat version <svg class="icon" aria-hidden="true"><use href="#i-forward"/></svg></a>
+          </div>
         </div>
+        <p class="play-intro">Both views run the classic V18 game the team brought to the Columbia Engineering Symposium. The public hardware guide covers V16.</p>
+        <figure class="sim-figure">
+          <a class="sim-link" href="play.html" aria-label="Open the 3D simulator"><img src="media/cooked-simulator-preview.webp" width="1200" height="610" loading="lazy" decoding="async" alt="The simulated kitchen flashes green after a successful order. The control panel shows 30 points."></a>
+          <figcaption><span><strong>Move</strong> WASD, arrow keys or touch joystick</span><span><strong>Serve</strong> Space or the Serve button</span><span><strong>Inspect</strong> Select “Show LED strand” in 3D</span></figcaption>
+        </figure>
       </div>
-      <img src="media/cooked-simulator-preview.webp" width="1200" height="610" loading="lazy" alt="3D browser recreation of the kitchen, with the control panel showing 30 points after a burger is served.">
     </section>
   </main>
 
-  <footer class="wrap site-footer">
-    <p>Built by a five-person Columbia Engineering team for Art of Engineering.</p>
-    <a href="https://github.com/kuljot-singh/arduino-cooking-game">Source and project documentation</a>
+  <footer class="site-footer wrap">
+    <div><a class="brand" href="./" aria-label="COOKED! home"><span class="checker" aria-hidden="true"></span>COOKED!</a><p>Art of Engineering · Columbia University · Fall 2026</p></div>
+    <div class="footer-links"><a href="https://github.com/kuljot-singh/arduino-cooking-game">Source &amp; project notes <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a><a href="media/lucide-license.txt">Lucide icons · ISC license</a></div>
   </footer>
 </body>
 </html>
