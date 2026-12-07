@@ -2,7 +2,7 @@
 
 **A tabletop cooking arcade built by five students for Columbia’s Art of Engineering.** One LED is your chef. Use a joystick and a Serve button to move through a physical kitchen, prep ingredients and get burgers out before the three-minute shift ends.
 
-**[Explore the Uno firmware](OvercookedSketch_V16/OvercookedSketch_V16.ino)** · [Open the control-box CAD and print files](hardware/control-box) · [Build the hardware](#build-and-play-on-hardware) · [Try the game online](https://kuljot-singh.github.io/arduino-cooking-game/)
+**[Explore the Uno firmware](OvercookedSketch_V16/OvercookedSketch_V16.ino)** · [Open the control-box CAD and print files](hardware/control-box) · [Build the hardware](#build-and-play-on-hardware) · [Try the game online](https://kuljot-singh.github.io/arduino-cooking-game/) · [Watch the engineering showcase](https://kuljot-singh.github.io/arduino-cooking-game/showcase.html)
 
 [![Engineering drawing of the team's 3D-printable control panel, showing the joystick, yellow Serve button, two LCDs, and recessed clock and score displays.](hardware/control-box/preview.png)](hardware/control-box)
 
