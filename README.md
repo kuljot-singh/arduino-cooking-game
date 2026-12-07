@@ -4,7 +4,7 @@
 
 **[Live project showcase](https://kuljot-singh.github.io/arduino-cooking-game/)** · [Engineering video](https://kuljot-singh.github.io/arduino-cooking-game/#film) · [Play in 3D](https://kuljot-singh.github.io/arduino-cooking-game/play.html) · [Play the flat version](https://kuljot-singh.github.io/arduino-cooking-game/flat.html)
 
-[![The built COOKED arcade at the expo and a close-up of its illuminated kitchen, from the team's engineering showcase.](docs/media/cooked-poster.jpg)](https://kuljot-singh.github.io/arduino-cooking-game/#film)
+[![COOKED! title card beside the illuminated tabletop kitchen and its control panel.](docs/media/cooked-poster.jpg)](https://kuljot-singh.github.io/arduino-cooking-game/#film)
 
 [Uno firmware](OvercookedSketch_V16/OvercookedSketch_V16.ino) · [Board and station CAD](hardware/kitchen-board) · [Control-box CAD](hardware/control-box) · [Build guide](BUILD-GUIDE.md) · [Engineering results](ENGINEERING.md) · [Browser regression test](tests/expo-led-patterns.cjs)
 
