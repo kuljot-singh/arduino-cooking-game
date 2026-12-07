@@ -234,7 +234,7 @@ h2 { font-size: clamp(3.05rem, 5.3vw, 5.4rem); }
   .site-footer { align-items: flex-start; }
 }
 @media (max-width: 38rem) {
-  .nav-links .build-link, .nav-links .repo-link { display: none; }
+  .nav-links a:is(.build-link, .repo-link) { display: none; }
   .rail-content { gap: .85rem; }
   .ticket-slot { width: 7.3rem; padding-inline: .25rem; align-self: center; }
   .order-slip { padding-inline: .65rem; }
@@ -252,6 +252,10 @@ h2 { font-size: clamp(3.05rem, 5.3vw, 5.4rem); }
   .footer-links { justify-items: start; }
 }
 @media (max-width: 26rem) {
+  .masthead .brand { font-size: 1.65rem; }
+  .nav-links { gap: .65rem; font-size: .8rem; }
+  .nav-links a { white-space: nowrap; }
+  h1 { font-size: clamp(2.85rem, 13.5vw, 3.35rem); }
   .hero .actions { gap: .2rem .75rem; }
   .hero .actions a { font-size: .85rem; }
   .film-label { padding: .65rem .75rem; }
