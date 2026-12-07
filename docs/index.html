@@ -6,13 +6,13 @@
   <title>COOKED! | A tabletop cooking arcade</title>
   <meta name="description" content="Five Columbia Engineering first-years built a tabletop cooking arcade in five days. Watch the physical kitchen in action, see how it works, and play the expo game.">
   <meta property="og:title" content="COOKED! | A tabletop cooking arcade">
-  <meta property="og:description" content="One chef, three minutes. Inside Columbia Engineering’s Arduino-powered tabletop kitchen.">
+  <meta property="og:description" content="Inside COOKED! An Arduino Uno runs the LED kitchen, control panel and three-minute shift.">
   <meta property="og:image" content="https://kuljot-singh.github.io/arduino-cooking-game/media/film-at-the-symposium.jpg">
   <meta property="og:image:alt" content="A player at the joystick of the illuminated COOKED! tabletop arcade.">
   <link rel="canonical" href="https://kuljot-singh.github.io/arduino-cooking-game/">
   <link rel="preload" href="fonts/InstrumentSerif.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="showcase.css?v=5b2e211b">
-  <script src="showcase.js?v=55598b06" defer></script>
+  <link rel="stylesheet" href="showcase.css?v=a792c955">
+  <script src="showcase.js?v=bbb83b6a" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -29,8 +29,8 @@
     <nav class="wrap" aria-label="Main navigation">
       <a class="brand" href="./" aria-label="COOKED! home"><span class="checker" aria-hidden="true"></span>COOKED!</a>
       <div class="nav-links">
-        <a href="#film">Film</a>
         <a href="#engineering">Engineering</a>
+        <a href="#film">Film</a>
         <a href="#play">Play</a>
         <a class="repo-link" href="https://github.com/kuljot-singh/arduino-cooking-game">GitHub <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
       </div>
@@ -40,12 +40,12 @@
   <main id="main" tabindex="-1">
     <div class="wrap hero">
       <div class="hero-copy">
-        <p class="folio"><span class="rule" aria-hidden="true"></span> Tabletop cooking arcade</p>
-        <h1><span class="sr-only">COOKED! </span>One chef.<br>Three minutes.</h1>
-        <p class="lede">Your chef is a point of light. Steer it from stove to serving bell in a kitchen five Columbia Engineering first-years built in five days.</p>
+        <p class="folio"><span class="rule" aria-hidden="true"></span> Arduino Uno · Physical arcade</p>
+        <h1><span class="sr-only">COOKED! </span>One Uno.<br>A whole kitchen.</h1>
+        <p class="lede">An Arduino Uno reads a joystick, moves the chef across an LED grid, and drives the order displays and shift clock. Five Columbia Engineering first-years built it in five days.</p>
         <div class="actions">
-          <a class="button" href="play.html">Play in 3D <svg class="icon" aria-hidden="true"><use href="#i-forward"/></svg></a>
-          <a class="text-action" href="#engineering">Explore the build <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></a>
+          <a class="button" href="#engineering">See how it works <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></a>
+          <a class="text-action" href="play.html">Play in 3D <svg class="icon" aria-hidden="true"><use href="#i-forward"/></svg></a>
         </div>
       </div>
 
@@ -89,10 +89,15 @@
       <div class="section-head">
         <div>
           <p class="folio"><span class="rule" aria-hidden="true"></span> Engineering</p>
-          <h2 id="engineering-title">Behind the counter.</h2>
+          <h2 id="engineering-title">How the kitchen works.</h2>
         </div>
-        <p>One Arduino Uno reads the joystick, keeps the shift clock and lights the chef’s way across a hand-built kitchen.</p>
+        <p>Follow a move from the controller to the firmware and out to the board.</p>
       </div>
+      <dl class="signal-path" aria-label="From joystick to kitchen">
+        <div><dt>Input</dt><dd>Analog joystick and Serve button</dd></div>
+        <div><dt>Firmware</dt><dd>ATmega328P updates position, orders and timers</dd></div>
+        <div><dt>Output</dt><dd>NeoPixel strand, two LCDs and six numeric digits</dd></div>
+      </dl>
 
       <article class="story fabrication">
         <figure>
@@ -104,7 +109,7 @@
         </figure>
         <div class="story-copy">
           <p class="folio">Fabrication <span>/</span> Stove C11</p>
-          <h3>A stove you can hold.</h3>
+          <h3>Building the grid and stations.</h3>
           <p>The orange burner sits on a 3D-printed block. Nine other station pieces give ingredients, prep and service their own places on the board. Below the acrylic top, laser-cut wooden walls keep each square of light distinct.</p>
           <div class="resources"><a href="https://github.com/kuljot-singh/arduino-cooking-game/tree/main/hardware/kitchen-board">Board and station CAD</a><a href="https://github.com/kuljot-singh/arduino-cooking-game/blob/main/BOARD-ASSEMBLY.md">Assembly notes</a></div>
         </div>
@@ -113,7 +118,7 @@
       <article class="story routing">
         <div class="story-copy">
           <p class="folio">LED routing <span>/</span> Bell E7</p>
-          <h3>Two steps to service.</h3>
+          <h3>From grid cell to LED address.</h3>
           <p>Stand on E10, beside the plating station. Walk two tiles left, face the bell and press Serve. Along the wire, those three squares are LEDs 56, 41 and 42.</p>
           <p>A C++ lookup table connects floor coordinates to strand addresses. Six LEDs stay dark where the strand passes under counters.</p>
           <div class="resources"><a href="https://github.com/kuljot-singh/arduino-cooking-game/blob/main/OvercookedSketch_V16/BoardLayout.h">Board map</a><a href="play.html">See the strand in 3D</a></div>
@@ -184,11 +189,13 @@
         </figure>
         <div class="story-copy">
           <p class="folio">Control panel <span>/</span> Arduino Uno</p>
-          <h3>At the controls.</h3>
+          <h3>Displays, timing and memory.</h3>
           <dl class="panel-notes">
             <div><dt>Order up</dt><dd>Two independent I²C buses let LCDs with the same address show different things. One carries the order, the other reports what’s happening in the kitchen.</dd></div>
             <div><dt>Shift &amp; tips</dt><dd>One shift register scans six clock and score digits. The enclosure fits around the wired displays.</dd></div>
             <div><dt>Round clock</dt><dd>Sending a 100-address NeoPixel frame masks interrupts for about 3 ms. Timer1 keeps counting through the update so the round clock can recover the elapsed time.</dd></div>
+            <div><dt>Expo build</dt><dd>28,534 B of flash and 994 B of static data in the Uno’s 2,048 B of SRAM. The team verified the firmware by reading back the programmed Uno.</dd></div>
+            <div><dt>V16 tests</dt><dd>All 328 tile-and-direction checks passed in the host harness. Each check verified position, facing direction and the chef LED.</dd></div>
           </dl>
           <div class="resources"><a href="https://github.com/kuljot-singh/arduino-cooking-game/tree/main/hardware/control-box">Enclosure CAD</a><a href="https://github.com/kuljot-singh/arduino-cooking-game/blob/main/BUILD-GUIDE.md">Wiring guide</a><a href="https://github.com/kuljot-singh/arduino-cooking-game/tree/main/OvercookedSketch_V16">V16 firmware</a><a href="https://github.com/kuljot-singh/arduino-cooking-game/blob/main/ENGINEERING.md">Measured results</a></div>
         </div>
