@@ -19,6 +19,6 @@ The five-person Art of Engineering team's supplied COOKED_Media collection is th
 | `printed-stove.webp` (590 × 787) | `Recovered_From_Messages/Photos/81785036152__157E49DF-F26B-4FBE-A889-C110F690A107.heic` | The orange stove top on a blue block at the workbench. |
 | `serve-panel.webp` (760 × 1014) | `Recovered_From_Messages/Photos/IMG_2236.HEIC` | The finished control panel with the Serve button, clock, score and two LCDs. |
 
-The inline board plan follows [BoardLayout.h](../../OvercookedSketch_V16/BoardLayout.h) in player orientation. The serving walk goes from E10 (LED 56) through E9 (41) to E8 (42) facing the bell on E7. These numbers are zero-based addresses. The first ticket’s bun, meat and 20 base points follow the [expo simulator rules](../game.js).
+The inline board plan shows the installed LED strand in player orientation, from I6 (address 0) to B12 (address 87). The floor addresses follow [BoardLayout.h](../../OvercookedSketch_V16/BoardLayout.h). The [expo simulator](../game.js) also records the six dark LED locations under counters. The first ticket’s bun, meat and 20 base points follow the [expo simulator rules](../game.js).
 
 The site serves Instrument Serif and Inter locally under their [Instrument Serif](../fonts/InstrumentSerif-OFL.txt) and [Inter](../fonts/Inter-OFL.txt) SIL Open Font Licenses. Inline interface icons are from Lucide 1.8.0. The [bundled license](lucide-license.txt) contains the Lucide ISC and Feather MIT notices.
