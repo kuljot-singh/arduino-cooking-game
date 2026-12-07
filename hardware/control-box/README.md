@@ -16,6 +16,10 @@ Open the supplied 3MF as a Bambu Studio project and print the housing directly o
 
 On the finished print, rest the wired breadboard on its posts. Before securing it, check that the tallest wire clears the lid and the clock and score are readable from the player's position. The paper fit sheet is optional. If used, print at Actual Size on landscape US Letter and check its 50 mm mark. [Fit sheet](https://github.com/kuljot-singh/arduino-cooking-game/releases/download/control-box-v16-wire22/COOKED-V16-recessed-fit-template.pdf) · [Dimensioned drawings](https://github.com/kuljot-singh/arduino-cooking-game/releases/download/control-box-v16-wire22/COOKED-V16-recessed-drawings.pdf)
 
+## Compact enclosure export
+
+The [compact face-down STL](variants/compact%20box%20print%20face%20down.stl) is a separate team project export with a 174 × 174 × 60 mm bounding box. The released V16 design above measures 250 × 186 × 60 mm and has its own fit and slice records. Which compact revision, if any, was fabricated is unverified.
+
 ## Editing
 
 Use Python 3.12 with CadQuery 2.6.1. From this directory run

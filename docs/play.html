@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COOKED Kitchen Simulator</title>
+<meta name="description" content="A playable 3D model of COOKED, an Arduino LED kitchen game: the V18 expo North & South Deli edit (2) board and the diner control box.">
+<script src="lib/three.min.js"></script>
+<script src="lib/OrbitControls.js"></script>
+<script src="lib/CopyShader.js"></script>
+<script src="lib/LuminosityHighPassShader.js"></script>
+<script src="lib/EffectComposer.js"></script>
+<script src="lib/RenderPass.js"></script>
+<script src="lib/ShaderPass.js"></script>
+<script src="lib/UnrealBloomPass.js"></script>
+<style>
+:root{
+  --bg:#120d0a; --ink:#f6ecd9; --muted:#c9b89c; --card:rgba(34,25,19,.86); --line:rgba(255,220,170,.16);
+  --accent:#e2453c; --accent2:#f2b632;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+#view{position:fixed;inset:0}
+#view canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
+.ui{position:fixed;z-index:2}
+#brand{top:14px;left:16px;pointer-events:none}
+#brand h1{margin:0;font:900 clamp(26px,4vw,40px)/1 "Arial Black","Trebuchet MS",sans-serif;letter-spacing:.1em;color:var(--accent2);
+  text-shadow:0 0 22px rgba(242,182,50,.45),0 2px 0 #6b3a10}
+#brand p{margin:4px 0 0;color:var(--muted);font-size:13px;max-width:360px}
+#toolbar{top:14px;right:16px;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:calc(100vw - 32px)}
+.btn{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font:600 13px/1 system-ui,sans-serif;
+  cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--accent2)}
+.btn.on{background:var(--accent2);color:#1b1208;border-color:var(--accent2)}
+#dock{right:16px;bottom:16px;width:min(380px,calc(100vw - 32px));background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 12px 40px rgba(0,0,0,.5)}
+#dock .head{display:flex;justify-content:space-between;align-items:center;margin:0 2px 6px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+#dock .head button{background:none;border:0;color:var(--muted);font:inherit;cursor:pointer;padding:2px 4px}
+#panel{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+#dock.min #panel,#dock.min .hint,#dock.min #guide{display:none}
+.hint{margin:6px 2px 0;font-size:12px;color:var(--muted)}
+kbd{background:#120d0a;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;font:11px ui-monospace,Consolas,monospace;color:var(--ink)}
+#serial{left:16px;bottom:16px;max-width:calc(100vw - 430px);font:12px/1.35 ui-monospace,Consolas,monospace;color:#9fe3a2;background:rgba(8,6,5,.75);
+  border:1px solid var(--line);border-radius:10px;padding:7px 10px;white-space:pre;overflow:hidden;text-overflow:ellipsis}
+#help{inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);z-index:5;padding:16px}
+#help.open{display:flex}
+#help .box{background:#221913;border:1px solid var(--line);border-radius:16px;padding:18px 20px;max-width:760px;max-height:calc(100vh - 32px);overflow:auto}
+#help h2{margin:0 0 10px;color:var(--accent2);font-size:18px}
+#help h3{margin:12px 0 4px;font-size:14px;color:var(--accent2)}
+#help ul{margin:0;padding-left:18px}
+#help li{margin:3px 0}
+#nogl{inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:6;background:var(--bg)}
+body.show #toolbar .hide-show,body.show #dock,body.show #serial{display:none}
+@media (min-width:761px){
+  body:not(.show):has(#dock:not(.min)) #view{right:412px}
+}
+@media (max-width:1100px){
+  #brand p{display:none}
+  #toolbar{top:62px;left:16px;right:16px;justify-content:flex-start;gap:5px}
+}
+@media (max-width:760px){
+  #toolbar{top:62px;left:16px;right:16px;justify-content:flex-start;gap:5px}
+  #toolbar .btn{padding:6px 10px;font-size:12px}
+  #view{bottom:calc(var(--dockh,0px) + 6px)}
+  body.show #view{bottom:0}
+  #serial{display:none}
+  #dock{left:16px;right:16px;width:auto}
+}
+</style>
+</head>
+<body>
+<div id="view"></div>
+
+<div id="brand" class="ui">
+  <h1>COOKED</h1>
+  <p>A playable 3D model of our Arduino LED kitchen: the V18 expo “North & South Deli edit (2)” board and the diner control box. Same rules as the real game.</p>
+</div>
+
+<div id="toolbar" class="ui">
+  <button class="btn hide-show" data-view="hero">3/4 view</button>
+  <button class="btn hide-show" data-view="player">Player</button>
+  <button class="btn hide-show" data-view="top">Top</button>
+  <button class="btn hide-show" data-view="panel">Panel</button>
+  <button class="btn hide-show" id="xray">Show LED strand</button>
+  <button class="btn" id="showcase">Showcase</button>
+  <button class="btn hide-show" id="helpBtn">How to play</button>
+  <a class="btn hide-show" href="flat.html">Flat view</a>
+  <a class="btn hide-show" href="./">Project home</a>
+</div>
+
+<div id="serial" class="ui" aria-live="off"></div>
+
+<div id="dock" class="ui">
+  <div class="head"><span>Control panel</span><button type="button" id="dockMin">Hide</button></div>
+  <svg id="panel" viewBox="-125 -93 250 186" role="img" aria-label="Diner control panel with order ticket, clock, tips, kitchen screen, joystick and serve button"></svg>
+  <div class="hint"><kbd>←↑→↓</kbd>/<kbd>WASD</kbd> move · <kbd>Space</kbd> ACT · drag the stick, tap SERVE · drag the 3D view to look around
+    · <button id="resetBest" type="button" style="background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit;padding:0">reset best</button></div>
+</div>
+
+<div id="help" class="ui" role="dialog" aria-modal="true" aria-label="How to play">
+  <div class="box">
+    <h2>How to play</h2>
+    <h3>The round</h3>
+    <ul>
+      <li>Move or press SERVE (Space) to wake the board. Press SERVE again for 3, 2, 1, COOK! Then the three-minute SHIFT begins.</li>
+      <li>The chef is the bright light. Pushing the stick turns the chef and steps onto floor. The square in front glows a bit brighter.</li>
+      <li>Face a station and press ACT to use it. A plate that matches the order + the bell = points (TIPS), then the next order.</li>
+      <li>Every order needs a bun and cooked meat. Serve one plain, then one each with cheese, lettuce and tomato. From order five on, each burger needs two of those toppings.</li>
+    </ul>
+    <h3>First burger on this board</h3>
+    <p>Start at E6. The first order uses meat at C5, stove at C11, bun at B3, plate at E11 and bell at E7.</p>
+    <h3>Stations</h3>
+    <ul>
+      <li>Bun, meat, tomato, lettuce, cheese: grab one (hands must be empty).</li>
+      <li>Stove: drop raw meat, 4 s to cook, then 6 s to take it before it burns.</li>
+      <li>Chopping board: drop raw tomato or lettuce, press ACT 3 times with empty hands, once more to pick it up.</li>
+      <li>Plate: put food on it. Raw, burnt or extra food makes the order screen say “Fix plate”. Bell: serve. Trash: throw away what you hold, or clear the plate with empty hands.</li>
+      <li>Bun and cheese earn 5 points each, meat earns 15, and tomato and lettuce earn 10 each. The speed bonus starts at 10 per order. It drops by one at 18 seconds and every 3 seconds after that.</li>
+      <li>Red lights pulse around the edge for the final 15 seconds. A correct serve in the last 5 seconds earns another 10 points and sends a gold ripple from the bell.</li>
+    </ul>
+    <h3>The model</h3>
+    <ul>
+      <li>Drag to orbit, scroll or pinch to zoom, right-drag to pan. <b>Showcase</b> slowly spins it for presenting.</li>
+      <li><b>Show LED strand</b> lifts the acrylic to show each installed bulb's address (bulb number = address + 1). Grey dashed numbers mark the six bulbs covered by blocks. The orange cable enters at I6 (address 0). The physical strand ends at 87. The team cut off the 12-bulb tail.</li>
+    </ul>
+    <p style="margin:14px 0 0"><button class="btn" id="helpClose">Got it</button></p>
+  </div>
+</div>
+
+<div id="nogl" class="ui"><div><h2>3D didn't load</h2><p>Your browser couldn't start the 3D view or load its library. <a href="flat.html" style="color:var(--accent2)">Open the flat version</a>.</p></div></div>
+
+<script src="game.js"></script>
+<script src="panel.js"></script>
+<script>
+"use strict";
+const shade = v => v<=0 ? 0 : Math.min(1, Math.sqrt(v/FLOOR_BRIGHTNESS));
+/* ======================= 3D model (units: mm) ======================= */
+const STATION_INFO = {
+  B:"BUN", M:"MEAT", T:"TOMATO", L:"LETTUCE", H:"CHEESE", C:"CHOP", K:"STOVE", P:"PLATE", S:"BELL", X:"TRASH"
+};
+const PITCH=40, BOARD_W=523, BOARD_D=363, WALL_H=20, BASE_T=3, ACRYL_T=3;
+const ACRYL_Y=BASE_T+WALL_H;                 // underside of the acrylic
+const TOP_Y=ACRYL_Y+ACRYL_T;                 // top of the acrylic
+const BLOCK=36, BLOCK_H=28;
+const BOX_Z=BOARD_D/2+20+93;                 // control box centre, 20 mm in front of the board
+const BOX_H=60;
+const cellX = c => -COLS*PITCH/2 + c*PITCH + PITCH/2;
+const cellZ = r => -ROWS*PITCH/2 + r*PITCH + PITCH/2;
+
+let three=null;   // everything 3D lives here; null if WebGL or the library is missing
+function init3D(){
+  if(!window.THREE) throw new Error("three.js missing");
+  const view=document.getElementById("view");
+  const renderer=new THREE.WebGLRenderer({antialias:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  view.appendChild(renderer.domElement);
+
+  const scene=new THREE.Scene();
+  scene.background=new THREE.Color(0x120d0a);
+  scene.fog=new THREE.Fog(0x120d0a,1400,3200);
+  const camera=new THREE.PerspectiveCamera(40,1,5,6000);
+  const controls=new THREE.OrbitControls(camera,renderer.domElement);
+  controls.enableDamping=true; controls.dampingFactor=.08;
+  controls.maxPolarAngle=Math.PI/2.05; controls.minDistance=150; controls.maxDistance=2200;
+  controls.autoRotateSpeed=1.1;
+
+  // lights: a dim, warm room so the LEDs carry the scene
+  scene.add(new THREE.HemisphereLight(0xffe9cf,0x1a120c,.42));
+  const key=new THREE.DirectionalLight(0xfff0dc,.62);
+  key.position.set(-420,900,620); key.castShadow=true;
+  key.shadow.mapSize.set(2048,2048);
+  Object.assign(key.shadow.camera,{left:-520,right:520,top:520,bottom:-520,near:100,far:2200});
+  key.shadow.bias=-0.0006;
+  scene.add(key);
+  const rim=new THREE.DirectionalLight(0xffb36b,.25); rim.position.set(600,300,-700); scene.add(rim);
+
+  const mat=(color,o)=>new THREE.MeshStandardMaterial(Object.assign({color,roughness:.7,metalness:0},o||{}));
+  const box=(w,h,d,m,x,y,z,shadow=true)=>{ const g=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m); g.position.set(x,y,z); g.castShadow=shadow; g.receiveShadow=true; scene.add(g); return g; };
+  function roundedShape(w,d,r){
+    const s=new THREE.Shape(), x=-w/2, y=-d/2;
+    s.moveTo(x+r,y); s.lineTo(x+w-r,y); s.quadraticCurveTo(x+w,y,x+w,y+r); s.lineTo(x+w,y+d-r); s.quadraticCurveTo(x+w,y+d,x+w-r,y+d);
+    s.lineTo(x+r,y+d); s.quadraticCurveTo(x,y+d,x,y+d-r); s.lineTo(x,y+r); s.quadraticCurveTo(x,y,x+r,y); return s;
+  }
+  function roundedBlock(w,h,d,r,bevel){
+    const g=new THREE.ExtrudeGeometry(roundedShape(w-2*bevel,d-2*bevel,Math.max(.5,r-bevel)),
+      {depth:h-2*bevel,bevelEnabled:bevel>0,bevelThickness:bevel,bevelSize:bevel,bevelSegments:3,curveSegments:6});
+    g.rotateX(-Math.PI/2); g.translate(0,bevel,0); return g;
+  }
+
+  // table
+  const table=new THREE.Mesh(new THREE.PlaneGeometry(6000,6000),mat(0x2b1d14,{roughness:.85}));
+  table.rotation.x=-Math.PI/2; table.receiveShadow=true; scene.add(table);
+
+  // board: wooden bottom, plywood walls on every grid line
+  const ply=mat(0xc9a06a,{roughness:.8}), plyEdge=mat(0xb58b56,{roughness:.8});
+  box(BOARD_W,BASE_T,BOARD_D,plyEdge,0,BASE_T/2,0);
+  for(let k=0;k<=ROWS;k++) box(BOARD_W,WALL_H,3,ply,0,BASE_T+WALL_H/2,-ROWS*PITCH/2+k*PITCH);
+  for(let k=0;k<=COLS;k++) box(3,WALL_H,BOARD_D,ply,-COLS*PITCH/2+k*PITCH,BASE_T+WALL_H/2,0);
+
+  // light cells: one glowing square per lit floor tile, just under the acrylic
+  const cellGeo=new THREE.PlaneGeometry(PITCH-3.2,PITCH-3.2); cellGeo.rotateX(-Math.PI/2);
+  const cells=[];      // {idx, mesh}
+  const darkGeo=cellGeo;
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
+    const idx=LEDS[r][c];
+    const m=new THREE.Mesh(darkGeo,new THREE.MeshBasicMaterial({color:0x0e0d0c}));
+    m.position.set(cellX(c),ACRYL_Y-.6,cellZ(r)); scene.add(m);
+    if(idx>=0) cells.push({idx,mesh:m,r,c});
+  }
+  // frosted acrylic sheet
+  const acrylic=new THREE.Mesh(new THREE.BoxGeometry(BOARD_W,ACRYL_T,BOARD_D),
+    new THREE.MeshStandardMaterial({color:0xf4f7ff,transparent:true,opacity:.16,roughness:.25,metalness:0,depthWrite:false}));
+  acrylic.position.set(0,ACRYL_Y+ACRYL_T/2,0); acrylic.renderOrder=2; scene.add(acrylic);
+
+  // printed counter blocks and stations
+  const blockGeo=roundedBlock(BLOCK,BLOCK_H,BLOCK,4,1.4);
+  const counterMat=mat(0xcfc6b5,{roughness:.6}), stationMat=mat(0xf5f2ea,{roughness:.5});
+  function nameTag(text){
+    const cv=document.createElement("canvas"); cv.width=256; cv.height=72; const g=cv.getContext("2d");
+    g.fillStyle="#c8243a"; g.font="900 46px 'Arial Black','Trebuchet MS',sans-serif"; g.textAlign="center"; g.textBaseline="middle";
+    g.fillText(text,128,38,240);
+    const t=new THREE.CanvasTexture(cv); t.anisotropy=4;
+    const p=new THREE.Mesh(new THREE.PlaneGeometry(32,9),new THREE.MeshStandardMaterial({map:t,transparent:true,roughness:.6}));
+    return p;
+  }
+  const blocksGroup=new THREE.Group(); scene.add(blocksGroup);
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
+    const ch=tileAt(r,c); if(ch==='.') continue;
+    const station=STATION_INFO[ch];
+    const b=new THREE.Mesh(blockGeo,station?stationMat:counterMat);
+    b.position.set(cellX(c),TOP_Y,cellZ(r)); b.castShadow=true; b.receiveShadow=true; blocksGroup.add(b);
+    if(station){
+      const tag=nameTag(station); tag.position.set(cellX(c),TOP_Y+BLOCK_H*.42,cellZ(r)+BLOCK/2+.15); blocksGroup.add(tag);
+      const item=makeItem(ch); item.position.set(cellX(c),TOP_Y+BLOCK_H,cellZ(r));
+      item.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; } }); blocksGroup.add(item);
+    }
+  }
+  function makeItem(ch){
+    const g=new THREE.Group(), M=(geo,color,o)=>{ const m=new THREE.Mesh(geo,mat(color,o)); g.add(m); return m; };
+    switch(ch){
+      case "B": { const top=M(new THREE.SphereGeometry(12,24,12,0,Math.PI*2,0,Math.PI/2),0xd4913f,{roughness:.55}); top.scale.y=.75; top.position.y=6;
+        M(new THREE.CylinderGeometry(12,12,5,24),0xe9b66b).position.y=3;
+        for(let i=0;i<7;i++){ const s=M(new THREE.SphereGeometry(.9,6,4),0xfff3d6); const a=i*2.3, rr=4+i%3*2.2; s.position.set(Math.cos(a)*rr,6+Math.sqrt(Math.max(0,144-rr*rr))*.75-.3,Math.sin(a)*rr); } break; }
+      case "M": { M(new THREE.CylinderGeometry(13,13,1.6,28),0xe8e8e8).position.y=.8;
+        M(new THREE.CylinderGeometry(11,11.5,6,24),0x8a3b26,{roughness:.8}).position.y=4.6; break; }
+      case "T": { M(new THREE.SphereGeometry(11,24,16),0xe0362c,{roughness:.35}).position.y=10;
+        const st=M(new THREE.CylinderGeometry(1.2,1.2,4,8),0x2f7d32); st.position.y=21.5;
+        const leaf=M(new THREE.ConeGeometry(5,2,5),0x3c9a3f); leaf.position.y=20; break; }
+      case "L": { for(let i=0;i<6;i++){ const l=M(new THREE.SphereGeometry(8,16,10),i%2?0x4caf50:0x7ccf5a,{roughness:.6});
+          const a=i*Math.PI/3; l.scale.set(1,.6,1); l.position.set(Math.cos(a)*5,6+(i%3),Math.sin(a)*5); }
+        M(new THREE.SphereGeometry(7,16,10),0xa8e07a).position.y=10; break; }
+      case "H": { const w=M(new THREE.CylinderGeometry(14,14,10,24,1,false,0,Math.PI/3),0xf2c230,{roughness:.5}); w.position.set(-4,5,4);
+        for(const [x,y,z] of [[2,8,-2],[6,4,-6]]){ const h=M(new THREE.SphereGeometry(1.8,8,6),0xd9a515); h.position.set(x-4,y,z+4); } break; }
+      case "C": { M(new THREE.BoxGeometry(30,3,22),0xb07b45,{roughness:.8}).position.y=1.5;
+        const blade=M(new THREE.BoxGeometry(18,.8,5),0xcfd6dc,{metalness:.6,roughness:.25}); blade.position.set(2,3.6,-3); blade.rotation.y=.3;
+        const handle=M(new THREE.BoxGeometry(9,2.2,3.4),0x2b2b2b); handle.position.set(-11,4,-.2); handle.rotation.y=.3; break; }
+      case "K": { M(new THREE.BoxGeometry(32,3,32),0x2c2c2c,{roughness:.4,metalness:.3}).position.y=1.5;
+        for(const [x,z] of [[-8,-8],[8,-8],[-8,8],[8,8]]){ const t=M(new THREE.TorusGeometry(4.5,1,8,20),0x555555,{metalness:.5,roughness:.4}); t.rotation.x=Math.PI/2; t.position.set(x,3.6,z); } break; }
+      case "P": { M(new THREE.CylinderGeometry(14,10,2.2,32),0xffffff,{roughness:.25}).position.y=1.1;
+        const rim=M(new THREE.TorusGeometry(13,1.1,8,32),0xf3f3f3,{roughness:.25}); rim.rotation.x=Math.PI/2; rim.position.y=2.4; break; }
+      case "S": { M(new THREE.CylinderGeometry(13,13,2.4,28),0x3a2a1f).position.y=1.2;
+        const d=M(new THREE.SphereGeometry(10,24,12,0,Math.PI*2,0,Math.PI/2),0xd4a52a,{metalness:.55,roughness:.28}); d.position.y=2.4;
+        M(new THREE.CylinderGeometry(1.4,1.4,3,10),0xd4a52a,{metalness:.55,roughness:.3}).position.y=13.5;
+        M(new THREE.SphereGeometry(2.2,12,8),0xe9c04a,{metalness:.5,roughness:.3}).position.y=15.5; break; }
+      case "X": { const bin=M(new THREE.CylinderGeometry(10,8,20,20,1,true),0x7d858c,{metalness:.35,roughness:.45,side:THREE.DoubleSide}); bin.position.y=10;
+        M(new THREE.CylinderGeometry(8,8,1,20),0x5a6168).position.y=.5;
+        const lid=M(new THREE.CylinderGeometry(11,11,1.6,20),0x8d969e,{metalness:.35,roughness:.4}); lid.position.y=21;
+        M(new THREE.BoxGeometry(6,2,2),0x5a6168).position.y=22.6; break; }
+    }
+    return g;
+  }
+
+  // the LED strand (shown in strand mode): bulbs + wire in address order, numbers above each bulb
+  const strand=new THREE.Group(); strand.visible=false; scene.add(strand);
+  const bulbs=[], pts=[];
+  const bulbGeo=new THREE.SphereGeometry(3.2,12,8);
+  const order=cells.map(cl=>({idx:cl.idx,r:cl.r,c:cl.c}))
+    .concat(Object.entries(DARK_LEDS).map(([i,[r,c]])=>({idx:+i,r,c,dark:true})))
+    .sort((a,b)=>a.idx-b.idx);
+  for(const cl of order){
+    const m=new THREE.Mesh(bulbGeo,new THREE.MeshBasicMaterial({color:cl.dark?0x101010:0x222222})); m.position.set(cellX(cl.c),BASE_T+6,cellZ(cl.r));
+    strand.add(m); if(!cl.dark) bulbs.push({idx:cl.idx,mesh:m}); pts.push(m.position.clone());
+    const cv=document.createElement("canvas"); cv.width=64; cv.height=40; const g=cv.getContext("2d");
+    g.fillStyle="rgba(0,0,0,.7)"; g.beginPath(); g.roundRect ? g.roundRect(2,2,60,36,10) : g.rect(2,2,60,36); g.fill();
+    g.fillStyle=cl.dark?"#8f9aa3":"#ffd27a"; g.font="700 26px ui-monospace,Consolas,monospace"; g.textAlign="center"; g.textBaseline="middle"; g.fillText(String(cl.idx),32,22);
+    if(cl.dark){ g.strokeStyle="#8f9aa3"; g.lineWidth=2; g.setLineDash([4,3]); g.strokeRect(5,5,54,30); }
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),depthTest:false}));
+    sp.scale.set(17,10.6,1); sp.position.set(cellX(cl.c),TOP_Y+12,cellZ(cl.r)); sp.renderOrder=5; strand.add(sp);
+  }
+  const wire=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,false,"centripetal"),600,.9,6,false),mat(0x8c3b1e,{roughness:.5}));
+  strand.add(wire);
+  // data/power cable from the control box to address 0 at I6
+  const inlet=pts[0];
+  const cable=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0,4,BOX_Z-90), new THREE.Vector3(-18,3,BOARD_D/2+12),
+    new THREE.Vector3(inlet.x,4,BOARD_D/2+5), inlet]),32,1.8,8,false),
+    mat(0xff8a2a,{roughness:.45}));
+  cable.castShadow=true; scene.add(cable);
+
+  // control box: rounded walls + live panel texture on top
+  const boxMat=mat(0xefe2c3,{roughness:.62});
+  const body=new THREE.Mesh(roundedBlock(250,BOX_H-.2,186,6,1.2),boxMat);
+  body.position.set(0,0,BOX_Z); body.castShadow=true; body.receiveShadow=true; scene.add(body);
+  const texCanvas=document.createElement("canvas"); texCanvas.width=2048; texCanvas.height=Math.round(2048*186/250);
+  const panelTex=new THREE.CanvasTexture(texCanvas); panelTex.anisotropy=8;
+  const top=new THREE.Mesh(new THREE.PlaneGeometry(250,186),new THREE.MeshStandardMaterial({map:panelTex,transparent:true,alphaTest:.5,roughness:.6}));
+  top.rotation.x=-Math.PI/2; top.position.set(0,BOX_H+.05,BOX_Z); top.receiveShadow=true; scene.add(top);
+  // the brighter parts of the panel (LCD backlights, red digits) also glow a little
+  const glowCanvas=document.createElement("canvas"); glowCanvas.width=texCanvas.width; glowCanvas.height=texCanvas.height;
+  const glowTex=new THREE.CanvasTexture(glowCanvas);
+  top.material.emissive=new THREE.Color(0xffffff); top.material.emissiveMap=glowTex; top.material.emissiveIntensity=.9;
+
+  // 3D joystick and ACT button (the flat versions are left out of the texture)
+  const P=(x,y)=>new THREE.Vector3(x,BOX_H,BOX_Z+y);
+  const joy=new THREE.Group(); joy.position.copy(P(-80,45)); scene.add(joy);
+  const shaft=new THREE.Mesh(new THREE.CylinderGeometry(2.2,2.6,10,12),mat(0x1c1c1c)); shaft.position.y=5; joy.add(shaft);
+  const cap=new THREE.Mesh(new THREE.CylinderGeometry(7,7.4,5,28),mat(0x151515,{roughness:.55})); cap.position.y=11.5; joy.add(cap);
+  const capTop=new THREE.Mesh(new THREE.CylinderGeometry(5.6,7,1.4,28),mat(0x2a2a2a,{roughness:.6})); capTop.position.y=14.6; joy.add(capTop);
+  joy.traverse(o=>{ if(o.isMesh) o.castShadow=true; });
+  const act=new THREE.Group(); act.position.copy(P(90,45)); scene.add(act);
+  const bezel=new THREE.Mesh(roundedBlock(18.06,1.3,18,3,.2),mat(0x2a2a2a,{metalness:.3,roughness:.4})); act.add(bezel);
+  const cup=new THREE.Mesh(new THREE.CylinderGeometry(6.5,6.5,5,32),mat(0xf6c419,{roughness:.35,emissive:new THREE.Color(0x3a2a00)})); cup.position.y=3.8; act.add(cup);
+  act.traverse(o=>{ if(o.isMesh) o.castShadow=true; });
+
+  // bloom (optional)
+  let composer=null, bloom=null;
+  if(THREE.EffectComposer && THREE.RenderPass && THREE.UnrealBloomPass){
+    composer=new THREE.EffectComposer(renderer);
+    composer.addPass(new THREE.RenderPass(scene,camera));
+    bloom=new THREE.UnrealBloomPass(new THREE.Vector2(512,512),.75,.45,.93);
+    composer.addPass(bloom);
+  }
+
+  function resize(){
+    const w=view.clientWidth, h=view.clientHeight;
+    renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
+    if(composer){ composer.setSize(w,h); }
+  }
+  window.addEventListener("resize",resize); resize();
+
+  // click the 3D SERVE button
+  const ray=new THREE.Raycaster(), ndc=new THREE.Vector2();
+  bindAct(renderer.domElement,e=>{
+    const r=renderer.domElement.getBoundingClientRect();
+    ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+    ray.setFromCamera(ndc,camera);
+    return ray.intersectObjects([cup,bezel]).length>0;
+  });
+
+  const xrayMats=[counterMat,stationMat];
+  three={xrayMats,resize,renderer,scene,camera,controls,composer,cells,bulbs,acrylic,strand,texCanvas,panelTex,glowCanvas,glowTex,joy,cup};
+}
+
+/* ----- camera views ----- */
+const VIEWS={
+  hero:  {pos:[-560,520,780], target:[0,20,70]},
+  player:{pos:[0,330,760],   target:[0,30,40]},
+  top:   {pos:[0,1050,140],  target:[0,0,70]},
+  panel: {pos:[0,300,560],   target:[0,55,BOX_Z-10]}
+};
+let camAnim=null;
+function goView(name,instant){
+  if(!three) return;
+  const v=VIEWS[name], c=three.camera, t=three.controls;
+  const to={pos:new THREE.Vector3(...v.pos),target:new THREE.Vector3(...v.target)};
+  if(c.aspect<1){ const k=Math.min(2.2,1/c.aspect); to.pos.sub(to.target).multiplyScalar(k).add(to.target); }  // fit the board and control box in portrait
+  if(instant){ c.position.copy(to.pos); t.target.copy(to.target); t.update(); return; }
+  camAnim={from:{pos:c.position.clone(),target:t.target.clone()},to,start:performance.now(),dur:900};
+}
+function stepCamera(now){
+  if(!camAnim) return;
+  let k=Math.min(1,(now-camAnim.start)/camAnim.dur); k=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+  three.camera.position.lerpVectors(camAnim.from.pos,camAnim.to.pos,k);
+  three.controls.target.lerpVectors(camAnim.from.target,camAnim.to.target,k);
+  if(k>=1) camAnim=null;
+}
+
+/* ----- panel texture from the SVG ----- */
+knobG.setAttribute("data-tex","skip");
+serveButton.setAttribute("data-tex","skip");
+let texBusy=false, texWanted=false;
+function refreshPanelTexture(){
+  if(!three) return;
+  if(texBusy){ texWanted=true; return; }
+  texBusy=true; texWanted=false;
+  const clone=panel.cloneNode(true);
+  clone.querySelectorAll('[data-tex="skip"]').forEach(n=>n.remove());
+  clone.setAttribute("xmlns","http://www.w3.org/2000/svg");
+  clone.setAttribute("width",three.texCanvas.width); clone.setAttribute("height",three.texCanvas.height);
+  const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)],{type:"image/svg+xml"}));
+  const img=new Image();
+  img.onload=()=>{
+    const W=three.texCanvas.width, H=three.texCanvas.height;
+    const g=three.texCanvas.getContext("2d"); g.clearRect(0,0,W,H); g.drawImage(img,0,0,W,H);
+    // glow map: keep only the LCD green and the lit red segments
+    const gg=three.glowCanvas.getContext("2d"); gg.clearRect(0,0,W,H); gg.drawImage(img,0,0,W,H);
+    const d=gg.getImageData(0,0,W,H), a=d.data;
+    for(let i=0;i<a.length;i+=4){
+      const r=a[i],gr=a[i+1],b=a[i+2];
+      const lcd = gr>150 && r>120 && r<215 && b<110;           // yellow-green backlight
+      const seg = r>200 && gr<110 && b<90;                     // lit red segment
+      if(lcd){ a[i]=r*.35; a[i+1]=gr*.38; a[i+2]=b*.2; }
+      else if(seg){ a[i]=255; a[i+1]=gr*.6; a[i+2]=b*.6; }
+      else { a[i]=a[i+1]=a[i+2]=0; }
+      a[i+3]=255;
+    }
+    gg.putImageData(d,0,0);
+    three.panelTex.needsUpdate=true; three.glowTex.needsUpdate=true;
+    URL.revokeObjectURL(url); texBusy=false;
+    if(texWanted) refreshPanelTexture();
+  };
+  img.onerror=()=>{ URL.revokeObjectURL(url); texBusy=false; };
+  img.src=url;
+}
+
+/* ----- per-frame 3D update ----- */
+let xray=false;
+function update3D(now){
+  if(!three) return;
+  const px=pixelColors();
+  for(const cl of three.cells){
+    const [r,g,b]=px[cl.idx].map(shade);
+    const base=.055;
+    cl.mesh.material.color.setRGB(base+r*(1-base),base+g*(1-base),base+b*(1-base));
+  }
+  if(xray) for(const bl of three.bulbs){ const [r,g,b]=px[bl.idx].map(shade); bl.mesh.material.color.setRGB(.13+r*.87,.13+g*.87,.13+b*.87); }
+  // joystick tilt from the on-screen stick or the keyboard
+  const dir=currentDir();
+  let tx=knobPos[0]/7, ty=knobPos[1]/7;
+  if(!tx && !ty){ tx=dir[1]; ty=dir[0]; }
+  three.joy.rotation.set(ty*.38,0,-tx*.38);
+  three.cup.position.y = actSources.size ? 2 : 3.8;
+  stepCamera(now);
+  three.controls.update();
+  if(three.composer) three.composer.render(); else three.renderer.render(three.scene,three.camera);
+}
+
+/* ----- toolbar ----- */
+document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>{ goView(b.dataset.view); }));
+const showBtn=document.getElementById("showcase");
+showBtn.addEventListener("click",()=>{
+  const on=!document.body.classList.contains("show");
+  document.body.classList.toggle("show",on); showBtn.classList.toggle("on",on);
+  showBtn.textContent = on ? "Stop showcase" : "Showcase";
+  if(three){ three.resize(); three.controls.autoRotate=on; if(on) goView("hero"); }
+});
+const xrayBtn=document.getElementById("xray");
+xrayBtn.addEventListener("click",()=>{
+  xray=!xray; xrayBtn.classList.toggle("on",xray);
+  if(!three) return;
+  three.strand.visible=xray;
+  three.acrylic.visible=!xray;
+  three.cells.forEach(cl=>cl.mesh.visible=!xray);
+  three.xrayMats.forEach(m=>{ m.transparent=xray; m.opacity=xray?.28:1; m.depthWrite=!xray; m.needsUpdate=true; });
+  if(xray && !camAnim) goView("top");
+});
+const helpEl=document.getElementById("help");
+document.getElementById("helpBtn").addEventListener("click",()=>helpEl.classList.add("open"));
+document.getElementById("helpClose").addEventListener("click",()=>helpEl.classList.remove("open"));
+helpEl.addEventListener("click",e=>{ if(e.target===helpEl) helpEl.classList.remove("open"); });
+const dock=document.getElementById("dock"), dockMin=document.getElementById("dockMin");
+function dockHeight(){ document.documentElement.style.setProperty("--dockh",(dock.offsetHeight+10)+"px"); if(three) three.resize(); }
+dockMin.addEventListener("click",()=>{ dock.classList.toggle("min"); dockMin.textContent=dock.classList.contains("min")?"Show":"Hide"; dockHeight(); });
+window.addEventListener("resize",dockHeight);
+
+function frame(now){
+  if(updatePanel()) refreshPanelTexture();
+  update3D(now);
+  requestAnimationFrame(frame);
+}
+initGuide(document.getElementById("dock"),document.getElementById("panel"));
+dockHeight();
+try { init3D(); goView("hero",true); }
+catch(err){ console.error(err); three=null; document.getElementById("nogl").style.display="flex"; }
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

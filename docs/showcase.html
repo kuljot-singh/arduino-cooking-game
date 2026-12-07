@@ -1,49 +1,17 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>COOKED! — From sketch to arcade</title>
-<meta name="description" content="Explore COOKED!, a physical Arduino-powered tabletop cooking arcade built by five Columbia engineering students. Watch the build and play the interactive 3D recreation.">
-<style>
-:root{color-scheme:dark;--bg:#120d0a;--card:#221913;--ink:#f6ecd9;--muted:#c9b89c;--line:#49392a;--gold:#f2b632;--red:#e2453c}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-main,nav,footer{max-width:1040px;margin:auto;padding-inline:clamp(18px,5vw,48px)}
-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:22px;flex-wrap:wrap}a{color:var(--gold);text-underline-offset:4px}a:focus-visible,video:focus-visible{outline:3px solid var(--gold);outline-offset:4px}.logo{font-weight:950;letter-spacing:.13em;text-decoration:none;font-size:20px}.navlinks{display:flex;gap:18px;flex-wrap:wrap;font-size:14px}
-header{padding:clamp(20px,4vw,48px) 0 26px}.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.16em;color:var(--gold);font-weight:750}h1,h2,h3,p{margin-top:0}h1{font:950 clamp(56px,12vw,116px)/.95 "Arial Black",system-ui,sans-serif;letter-spacing:-.06em;color:var(--gold);margin:12px 0 20px;text-shadow:0 3px #6b3a10}h2{font-size:clamp(22px,4vw,32px);line-height:1.15;margin-bottom:12px}h3{font-size:17px;margin-bottom:8px}.lead{font-size:clamp(18px,3vw,23px);max-width:720px;line-height:1.45}.muted{color:var(--muted)}.actions{display:flex;gap:12px;flex-wrap:wrap;margin:22px 0}.button{display:inline-block;padding:12px 20px;border-radius:999px;border:1px solid var(--line);text-decoration:none;font-weight:750;background:var(--card);color:var(--ink)}.button.primary{background:var(--gold);color:#201407;border-color:var(--gold)}.button:hover{border-color:var(--gold)}
-section{margin:0 0 44px;scroll-margin-top:20px}.video-frame{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#000}video{width:100%;aspect-ratio:16/9;display:block;background:#000;object-fit:contain}.video-caption{font-size:14px;color:var(--muted);margin:10px 0 0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:26px 0 44px}.stat,.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}.stat strong{display:block;font-size:clamp(22px,4vw,38px);line-height:1.1;color:var(--gold)}.stat span{font-size:13px;color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tile p{margin:0;color:var(--muted);font-size:15px}.play{border-top:1px solid var(--line);padding-top:32px}footer{color:var(--muted);font-size:13px;padding-block:24px;border-top:1px solid var(--line)}@media(max-width:560px){.grid{grid-template-columns:1fr}.stat{padding:12px}.navlinks{gap:12px}.actions .button{flex:1 1 auto;text-align:center}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>COOKED! | Engineering showcase</title>
+  <link rel="canonical" href="https://kuljot-singh.github.io/arduino-cooking-game/">
+  <script>location.replace('./' + location.search + location.hash);</script>
 </head>
 <body>
-<nav aria-label="Site navigation"><a class="logo" href="showcase.html">COOKED!</a><div class="navlinks"><a href="#film">Watch</a><a href="#play">Play</a><a href="#engineering">Engineering</a><a href="https://github.com/kuljot-singh/arduino-cooking-game">GitHub</a></div></nav>
-<main>
-<header>
-<div class="eyebrow">Columbia University · Art of Engineering</div>
-<h1>COOKED!</h1>
-<p class="lead">Overcooked, brought into the real world. Five students built a tabletop cooking arcade with an Arduino-powered LED kitchen, custom physical stations and a diner-style controller.</p>
-<p class="muted">One LED is your chef. Three minutes to prep, cook and serve as many orders as you can.</p>
-</header>
-<section id="film" aria-labelledby="film-title">
-<h2 id="film-title">From sketch to arcade</h2>
-<div class="video-frame"><video id="build-film" controls playsinline preload="metadata" aria-label="COOKED engineering showcase"><source src="media/cooked-showcase.mp4" type="video/mp4">Your browser does not support embedded video. <a href="media/cooked-showcase.mp4">Open the MP4.</a></video></div>
-<p class="video-caption">A one-minute look at the design, fabrication, electronics, software and live expo demonstration. Turn on sound for selected original clips.</p>
-<p id="video-error" hidden class="muted">The video could not load. <a href="media/cooked-showcase.mp4">Try opening it directly.</a></p>
-</section>
-<div class="stats" aria-label="Project highlights"><div class="stat"><strong>5</strong><span>student builders</span></div><div class="stat"><strong>82</strong><span>walkable LED tiles</span></div><div class="stat"><strong>3 min</strong><span>per cooking shift</span></div></div>
-<section class="play" id="play"><div class="eyebrow">Try the digital recreation</div><h2>Ready, chef?</h2><p class="muted">The browser edition reproduces the physical expo game's rules and control panel. Move with WASD or arrow keys, interact with Space, or use the on-screen joystick and Serve button.</p><div class="actions"><a class="button primary" href="index.html">Play the 3D arcade</a><a class="button" href="flat.html">Play the flat version</a></div></section>
-<section id="engineering"><div class="eyebrow">Behind the build</div><h2>Engineering the kitchen</h2><div class="grid">
-<article class="tile"><h3>Physical design</h3><p>A wooden grid, frosted acrylic and custom 3D-printed kitchen stations create a physical board you can navigate with light.</p></article>
-<article class="tile"><h3>Embedded game logic</h3><p>Arduino C++ manages joystick input, cooking timers, order validation, scoring and LED feedback.</p></article>
-<article class="tile"><h3>LED mapping &amp; timing</h3><p>A lookup table maps 82 walkable cells onto a continuous 88-bulb strand. An AVR timer preserves elapsed time through NeoPixel updates.</p></article>
-<article class="tile"><h3>Control panel</h3><p>Two LCDs, six scanned numeric digits, a joystick and a Serve button provide the arcade's order, clock, score and interaction interface.</p></article>
-</div><div class="actions"><a class="button" href="https://github.com/kuljot-singh/arduino-cooking-game">Explore source code and build documentation</a></div></section>
-</main>
-<footer>COOKED! · A five-person Columbia Art of Engineering team project.</footer>
-<script>
-const video=document.getElementById('build-film');
-function showVideoError(){document.getElementById('video-error').hidden=false;}
-video.addEventListener('error',showVideoError);
-video.querySelector('source').addEventListener('error',showVideoError);
-</script>
+  <main>
+    <h1>COOKED! Engineering showcase</h1>
+    <p>The showcase has moved to the <a href="./">project home page</a>.</p>
+    <p><a href="./#film">Watch the film</a> · <a href="play.html">Play in 3D</a> · <a href="flat.html">Play the flat version</a></p>
+  </main>
 </body>
 </html>
