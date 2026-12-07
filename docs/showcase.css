@@ -113,7 +113,7 @@ video, .play img {
 }
 
 video { aspect-ratio: 16 / 9; background: #0b0705; }
-.film-caption, .film-link { margin-top: .55rem; color: var(--muted); font-size: .875rem; }
+.film-credit, .film-link { margin-top: .55rem; color: var(--muted); font-size: .875rem; }
 
 .stats {
   display: grid;
