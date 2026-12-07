@@ -4,7 +4,7 @@ Use the [V13 electronics build guide](TONIGHT-BUILD.md) for the team's parallel 
 
 ## Dry-fit the enclosure
 
-1. Measure the imported bottom panel in the cutter software. It should be **523 × 363 mm**. Use the team's fabrication files at their original millimetre scale. Cut a fit-test comb in the actual 3 mm stock to choose the slot that fits snugly by hand.
+1. Measure the imported bottom panel in the cutter software. It should be **523 × 363 mm**. Use the team’s [fabrication files](hardware/kitchen-board/) at their original millimetre scale. Cut a fit-test comb in the actual 3 mm stock to choose the slot that fits snugly by hand.
 2. Set the wooden bottom on the bench. For the version with an integrated perimeter, interlock **10 long walls** (523 × 20 mm, slots opening up) with **14 short walls** (363 × 20 mm, slots opening down). The design has 40 mm pitch, 10 mm slot depth, and small wire gaps at the bottom. If the perimeter is separate, use eight long and twelve short internal walls. Check the wall pattern against the actual sheet.
 3. Mark the front edge where the player, joystick and ACT button will sit. Leave access to the Uno's USB connector, the LED power connector and the back of both LCDs. Keep the acrylic top removable while testing.
 4. Place the 3 mm acrylic over the grid for a dry fit. On top, align the 36 × 36 × 28 mm countertop blocks and 39 × 39 mm station tops to the map. Test a bow-tie connector in a pair of blocks before attaching the rest. Check light visibility through a sample block and top in the demo room.

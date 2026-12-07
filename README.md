@@ -1,10 +1,12 @@
 # COOKED
 
-**A tabletop cooking arcade built by five students for Columbia’s Art of Engineering.** One LED is your chef. Use a joystick and a Serve button to move through a physical kitchen, prep ingredients and get burgers out before the three-minute shift ends.
+**COOKED! is a physical, Arduino-powered recreation of Overcooked.** Five Columbia Engineering first-years built it in five days for Art of Engineering. One LED is your chef. Use a joystick and a Serve button to move through the tabletop kitchen, prep ingredients and get burgers out before the three-minute shift ends.
 
-**[Explore the Uno firmware](OvercookedSketch_V16/OvercookedSketch_V16.ino)** · [Open the control-box CAD and print files](hardware/control-box) · [Build the hardware](#build-and-play-on-hardware) · [Try the game online](https://kuljot-singh.github.io/arduino-cooking-game/)
+**[Live project showcase](https://kuljot-singh.github.io/arduino-cooking-game/)** · [Engineering video](https://kuljot-singh.github.io/arduino-cooking-game/#film) · [Play in 3D](https://kuljot-singh.github.io/arduino-cooking-game/play.html) · [Play the flat version](https://kuljot-singh.github.io/arduino-cooking-game/flat.html)
 
-[![Engineering drawing of the team's 3D-printable control panel, showing the joystick, yellow Serve button, two LCDs, and recessed clock and score displays.](hardware/control-box/preview.png)](hardware/control-box)
+[![The built COOKED arcade at the expo and a close-up of its illuminated kitchen, from the team's engineering showcase.](docs/media/cooked-poster.jpg)](https://kuljot-singh.github.io/arduino-cooking-game/#film)
+
+[Uno firmware](OvercookedSketch_V16/OvercookedSketch_V16.ino) · [Board and station CAD](hardware/kitchen-board) · [Control-box CAD](hardware/control-box) · [Build guide](BUILD-GUIDE.md) · [Engineering results](ENGINEERING.md) · [Browser regression test](tests/expo-led-patterns.cjs)
 
 ## Inside the arcade
 
@@ -13,6 +15,8 @@
 | **An 88-LED physical kitchen** | One continuous strand lights all **82 walkable tiles** on a 117-cell wooden board. Six bulbs stay dark where the strand crosses under blocks. The C++ lookup table translates joystick moves to the right LED, even where adjacent squares are far apart along the wire. [Final board map](OvercookedSketch_V16/BoardLayout.h#L11-L40) · [Wooden enclosure assembly](BOARD-ASSEMBLY.md#dry-fit-the-enclosure) |
 | **A round clock that keeps time during LED updates** | The firmware configures 100 NeoPixel addresses, and sending a full frame masks interrupts for about 3 ms. A free-running AVR Timer1 counter keeps counting through each update so the round clock can recover that elapsed time. [C++ clock implementation](OvercookedSketch_V16/OvercookedSketch_V16.ino#L163-L186) |
 | **A diner-style control panel** | Two separate I²C buses let identical-address LCDs show the order and kitchen status. A single 74HC595 scans six numeric clock and score digits. The printable case fits the wired breadboard and clears the measured 22 mm wire loop. [LCD driver](OvercookedSketch_V16/OrderLcd.cpp#L5-L20) · [Digit scan](OvercookedSketch_V16/TimerDisplays.h#L48-L74) · [Parametric CAD](hardware/control-box/control_box.py) · [CAD preview and print files](hardware/control-box) |
+
+[![Engineering drawing of the team’s 3D-printable control panel, showing the joystick, Serve button, two LCDs, and recessed clock and score displays.](hardware/control-box/preview.png)](hardware/control-box)
 
 ## Expo build
 
@@ -30,9 +34,9 @@ The [versioned build guide](BUILD-GUIDE.md) includes earlier sketches and a comp
 
 ## Try a round online
 
-Open the [3D arcade](https://kuljot-singh.github.io/arduino-cooking-game/) or [flat board](https://kuljot-singh.github.io/arduino-cooking-game/flat.html). Press **Space** to wake it and again to start the count-in. Use **WASD** or the **arrow keys** to move, then face a station and press **Space**. On touchscreens, drag the joystick and tap **Serve**. Select **Show LED strand** in the 3D view to see the physical route under the kitchen.
+Open the [3D arcade](https://kuljot-singh.github.io/arduino-cooking-game/play.html) or [flat board](https://kuljot-singh.github.io/arduino-cooking-game/flat.html). Press **Space** to wake it and again to start the count-in. Use **WASD** or the **arrow keys** to move, then face a station and press **Space**. On touchscreens, drag the joystick and tap **Serve**. Select **Show LED strand** in the 3D view to see the physical route under the kitchen.
 
-[![The simulator showing the green LED flash, order confirmation and 30-point score after serving the first burger.](media/cooked-expo-gameplay.png)](https://kuljot-singh.github.io/arduino-cooking-game/)
+[![The simulator showing the green LED flash, order confirmation and 30-point score after serving the first burger.](media/cooked-expo-gameplay.png)](https://kuljot-singh.github.io/arduino-cooking-game/play.html)
 
 The browser edition shares a [game loop](docs/game.js#L328-L406) and [LED renderer](docs/game.js#L408-L488) across both views. Its [regression checks](tests/expo-led-patterns.cjs) run with `node tests/expo-led-patterns.cjs`.
 
