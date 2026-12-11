@@ -22,17 +22,17 @@ The animated first order’s bun, meat and 20 base points follow the [expo simul
 
 ## Film
 
-`cooked-showcase.mp4` is the `COOKED-Showcase-Easy-Lemon.mp4` export (39,873,516 bytes). It runs for 59.333 seconds and contains 1080p H.264 video with on-screen captions and stereo AAC audio. Location sound is muted for the first four seconds.
+`cooked-showcase.mp4` is the `COOKED-Showcase-Alternate-v3.mp4` export (73,230,686 bytes). It runs for 60.133 seconds and contains 1080p H.264 video with on-screen captions and stereo AAC audio.
 
-SHA-256 for the MP4 is `afd6e7f43bf4db1df47ca05fb75fa15ccb8892895ddb5ff063e1a6d3ad8e9c11`.
+SHA-256 for the MP4 is `92c3603c625ac4d680436069488b89ed29906fef754d579453971e4ad9f4a530`.
 
-Music: [“Easy Lemon (60 second)” by Kevin MacLeod](https://www.incompetech.com/music/royalty-free/index.html?isrc=USUAN1200077), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The track was trimmed, faded and mixed with location audio.
+“Order Up” is an original instrumental made for this edit. The score ends before the final serve and team huddle.
 
 ## Other existing image assets
 
 | Website file | Original and relative location | Time | Crop and purpose |
 | --- | --- | --- | --- |
-| `cooked-poster.jpg` · 1280 × 720 | `outputs/COOKED-Showcase-Easy-Lemon.mp4` in the film workspace, identical to [cooked-showcase.mp4](cooked-showcase.mp4) | 00:02.000 | Full 16:9 title frame for the repository README. |
+| `cooked-poster.jpg` · 1280 × 720 | `outputs/COOKED-Showcase-Easy-Lemon.mp4` in the film workspace (the [earlier showcase cut](https://github.com/kuljot-singh/arduino-cooking-game/blob/e10126c66fb56ba3ff2f8228de60569779f8a07a/docs/media/README.md#film)) | 00:02.000 | Full 16:9 title frame for the repository README. |
 | `fitting-the-grid.webp` · 1080 × 608 | `Additional_Footage/IMG_0512.mov` | 00:11.700 | Full frame showing hands at the lattice. Previous homepage build detail. |
 | `printed-stove.webp` · 590 × 787 | `Recovered_From_Messages/Photos/81785036152__157E49DF-F26B-4FBE-A889-C110F690A107.heic` | Still | Full photo of an orange burner on a blue block. Previous homepage station detail. |
 | `serve-panel.webp` · 760 × 1014 | `Recovered_From_Messages/Photos/IMG_2236.HEIC` | Still | Full portrait of the Serve panel. Previous homepage display detail. |
