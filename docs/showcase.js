@@ -115,8 +115,8 @@ for (const {x,y} of document.querySelector('.strand').points) {
   const col = (x - 62) / 28;
   const row = (y - 40) / 28;
   const lamp = document.createElement('i');
-  lamp.style.left = (147.53 + col * 65.72 + row * 38.83) / 15 + '%';
-  lamp.style.top = (523.9 - col * 27.70 + row * 46.87) / 14.1 + '%';
+  lamp.style.left = (137.03 + col * 70.375 + row * 41.585) / 15 + '%';
+  lamp.style.top = (544.217 - col * 28.469 + row * 48.179) / 14.1 + '%';
   lamp.style.animationDelay = (col + row) * 45 + 'ms';
   lamps.append(lamp);
 }

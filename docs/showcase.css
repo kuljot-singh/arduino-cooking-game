@@ -219,7 +219,8 @@ footer .brand {font-size:1.9rem}
   html {scroll-behavior:auto}
   * {transition:none!important}
 }
-.lights {position:absolute;inset:0;pointer-events:none}
+/* Match the render so light stays behind the raised kitchen stations. */
+.lights {position:absolute;inset:0;pointer-events:none;mask:url(media/led-floor.webp) center / 100% 100% no-repeat}
 .lights i {position:absolute;width:6%;aspect-ratio:1;opacity:0;transform:translate(-50%,-50%);background:radial-gradient(white 4%,#fffedc99 25%,transparent 70%)}
 @media(prefers-reduced-motion:no-preference){
   .lit i {animation:glow .55s ease-out}
