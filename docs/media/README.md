@@ -2,13 +2,13 @@
 
 ## Homepage image sources
 
-Documentary sources below use paths relative to the supplied `COOKED_Media/` archive. Times are presentation times from the start of each named video, in minutes, seconds and milliseconds. Crops use pixels in the upright source, measured from the top-left corner. The page displays the entire exported image at every width.
+Documentary sources below use paths relative to the supplied `COOKED_Media/` archive. Times are presentation times from the start of each named video, in minutes, seconds and milliseconds. Crops use pixels in the upright source, measured from the top-left corner. Build log thumbnails use a consistent crop. The full originals remain in this directory.
 
 | Placement | Website file and dimensions | Original basename | Original folder | Time | Crop and purpose |
 | --- | --- | --- | --- | --- | --- |
-| Hero and social preview | `illuminated-kitchen.webp` · 1536 × 864 | `IMG_1796.mov` | `Additional_Footage/` | 00:09.500 | Full frame. Rotate the upright phone view 90° counterclockwise to put the player edge at the bottom. The colored floor and raised stations show the finished physical board on arrival. |
+| Kitchen floor | `illuminated-kitchen.webp` · 1536 × 864 | `IMG_1796.mov` | `Additional_Footage/` | 00:09.500 | Full frame. Rotate the upright phone view 90° counterclockwise to put the player edge at the bottom. The colored floor and raised stations show the finished physical board. |
 | Native film poster | `film-at-the-symposium.jpg` · 1280 × 720 | `IMG_0522.mov` | `Original_Videos/` | 00:41.900 | Full landscape frame. A visitor operates the joystick behind the lit board. |
-| Physical build beside the firmware map | `strand-in-lattice.webp` · 1120 × 630 | `IMG_0512.mov` | `Additional_Footage/` | 00:14.000 | Full landscape frame. The uncovered lattice shows loops of wire passing through the notches. |
+| Additional construction photo | `strand-in-lattice.webp` · 1120 × 630 | `IMG_0512.mov` | `Additional_Footage/` | 00:14.000 | Full landscape frame. The uncovered lattice shows loops of wire passing through the notches. |
 | Control panel | `joystick-console.webp` · 489 × 432 | `IMG_0519.mov` | `Original_Videos/` | 00:01.000 | 489 × 432 from (231, 708) in the 720 × 1280 view. The whole console face, including the joystick, Serve button and both LCDs, fits in one close-up. |
 | Kitchen layout | `layout-sketch.webp` · 840 × 540 | `IMG_3342.jpeg` | `Recovered_From_Messages/Photos/` | Still | Full 1009 × 649 sketch. Four circled work areas show the early layout. |
 | Printing the counters | `printing-counters.webp` · 840 × 540 | `IMG_1726.mov` | `Recovered_From_Messages/Videos/` | 00:01.100 | 1680 × 1080 from (120, 0) in the 1920 × 1080 frame. The print head sits above a batch of blue counter blocks. |
@@ -18,7 +18,9 @@ Documentary sources below use paths relative to the supplied `COOKED_Media/` arc
 | Simulator preview | `cooked-simulator-preview.webp` · 1200 × 610 | `cooked-expo-gameplay.png` | Repository [media/](../../media/cooked-expo-gameplay.png) | Still | Full screenshot. The 3D game shows a green order-completion flash and 30 points. |
 | Wiring diagram | Inline SVG in [index.html](../index.html) | `BoardLayout.h`, `game.js` | Repository [OvercookedSketch_V16/](../../OvercookedSketch_V16/BoardLayout.h) and [docs/](../game.js) | Diagram | Full player-facing 9 × 13 map. All 88 installed addresses run in order from I6 (0) to B12 (87), including six dark crossings. |
 
-The animated first order’s bun, meat and 20 base points follow the [expo simulator rules](../game.js). The simulator draws the interactive 3D and flat kitchens from the game state.
+## Homepage artwork
+
+The [hero illustration](arcade.webp) is a 1500 × 1410 Blender rendering of the 13 × 9 kitchen described by the [simulator grid](../game.js). The controller, materials, colors and ingredient shapes are stylized. The original console and board appear in the engineering section. [Showcase JavaScript](../showcase.js) projects the player-facing SVG strand coordinates onto the render for the LED sweep, excluding the six hidden bulbs. The [wordmark](cooked.svg) and [toque](toque.svg) are original vector drawings. The [social preview](cooked-share.jpg) pairs the illustration with the wordmark.
 
 ## Film
 
@@ -37,4 +39,4 @@ SHA-256 for the MP4 is `92c3603c625ac4d680436069488b89ed29906fef754d579453971e4a
 | `printed-stove.webp` · 590 × 787 | `Recovered_From_Messages/Photos/81785036152__157E49DF-F26B-4FBE-A889-C110F690A107.heic` | Still | Full photo of an orange burner on a blue block. Previous homepage station detail. |
 | `serve-panel.webp` · 760 × 1014 | `Recovered_From_Messages/Photos/IMG_2236.HEIC` | Still | Full portrait of the Serve panel. Previous homepage display detail. |
 
-The site serves Instrument Serif and Inter locally under their [Instrument Serif](../fonts/InstrumentSerif-OFL.txt) and [Inter](../fonts/Inter-OFL.txt) SIL Open Font Licenses. Inline interface icons are from Lucide 1.8.0. The [bundled license](lucide-license.txt) contains the Lucide ISC and Feather MIT notices.
+The homepage serves [Shrikhand](../fonts/Shrikhand-OFL.txt), [Lilita One](../fonts/LilitaOne-OFL.txt), [Caveat](../fonts/Caveat-OFL.txt) and [Inter](../fonts/Inter-OFL.txt) locally under the SIL Open Font License. The [icon license](lucide-license.txt) includes Lucide ISC and Feather MIT notices.

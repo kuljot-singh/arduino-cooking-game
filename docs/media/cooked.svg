@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 731 217" fill-rule="evenodd" stroke-linejoin="round">
+  <title>COOKED!</title>
+  <defs>
+    <path id="o" d="M52 0C17 0 0 25 0 80S16 159 51 159C88 159 103 133 103 79S88 0 52 0ZM52 40C61 40 62 53 62 80S60 119 51 119C43 119 41 106 41 80S43 40 52 40Z"/>
+    <g id="word" transform="matrix(1 -.053 -.055 1 16 38)">
+      <path transform="rotate(-5 54 80)" d="M101 52Q101 57 96 58L65 64Q60 65 60 59C60 45 58 40 52 40C43 40 41 54 41 81C41 107 44 119 52 119C59 119 61 112 62 98Q62 93 67 94L97 99Q102 100 101 107C97 142 80 160 50 160C14 160 -2 133 -2 82C-2 29 16 0 53 0Q97 0 101 52Z"/>
+      <use href="#o" transform="translate(108 -3) rotate(-3 51 79)"/>
+      <use href="#o" transform="translate(216 -5) rotate(1 51 79)"/>
+      <path transform="translate(327 -4)" d="M0 6Q0 2 4 2H38Q42 2 42 6L41 60L61 6Q63 1 67 1L102 3Q107 3 104 9L74 75L106 149Q108 155 103 155L65 158Q61 158 59 153L41 99L42 152Q42 157 38 157H4Q0 157 0 153Z"/>
+      <path transform="translate(435 -3) rotate(2 44 80)" d="M0 6Q0 2 5 2H82Q87 2 87 7V38Q87 42 83 42H41V60H74Q78 60 78 64V92Q78 96 74 96H41V117H84Q88 117 88 122V153Q88 158 84 158H5Q0 158 0 153Z"/>
+      <path transform="translate(530 0) rotate(3 49 78)" d="M0 6Q0 2 5 2L41 1C83 1 103 23 103 78C103 134 84 158 43 158H4Q0 158 0 153ZM42 41V118C57 118 61 111 61 79S57 41 42 41Z"/>
+      <path transform="translate(639 1) rotate(9 23 82)" d="M-1 8Q-1 2 5 2L46 1Q51 1 51 7L41 99Q40 104 36 104H13Q9 104 8 99ZM48 136C48 168 0 168 0 136C0 104 48 104 48 136Z"/>
+    </g>
+  </defs>
+  <g stroke="#29170e" fill="#29170e" stroke-width="7">
+    <use href="#word" x="-3" y="9"/><use href="#word" x="-1.5" y="5"/>
+  </g>
+  <use href="#word" stroke="#29170e" stroke-width="6.5" fill="#ee3926"/>
+</svg>
